@@ -56,13 +56,16 @@ const FILTERS = [
               <div class="wk-cover">
                 <span class="wk-icon" style={`view-transition-name:ic-${p.id}`} aria-hidden="true"><AppIcon name={p.id} /></span>
                 <span class="wm" aria-hidden="true"><AppIcon name={p.id} /></span>
-                <StatusBadge status={p.data.status} />
+                <span class="wk-badges">
+                  <StatusBadge status={p.data.status} />
+                  {p.data.demo && <span class="badge demo" data-ta="நேரடி டெமோ">Live demo</span>}
+                </span>
               </div>
               <div class="wk-body">
                 <h2>{p.data.name} <em>{p.data.kind}</em></h2>
                 <p>{p.data.summary}</p>
                 <div class="chips">{p.data.stack.slice(0, 4).map((s) => <span class="chip">{s}</span>)}</div>
-                <span class="more">Read the case study <b aria-hidden="true">→</b></span>
+                <span class="more">{p.data.demo ? 'Case study and live demo' : 'Read the case study'} <b aria-hidden="true">→</b></span>
               </div>
             </a>
           ))

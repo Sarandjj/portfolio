@@ -165,7 +165,7 @@ const jsonLd = [
                 {FEATURED.numbers.map((n) => <li><b>{n.value}</b>{n.label}</li>)}
               </ul>
               <div class="feat-cta">
-                <a class="btn solid sm" href={`/projects/${FEATURED.slug}`}>Read the case study</a>
+                <a class="btn solid sm" href={`/projects/${FEATURED.slug}`}>Read the case study<span class="sr-only"> for {FEATURED.name}</span></a>
                 {FEATURED.demo && <a class="btn ghost sm" href={FEATURED.demo.url} target="_blank" rel="noopener" data-track="demo_open" data-track-item={FEATURED.slug}>Try the live demo ↗</a>}
               </div>
             </div>

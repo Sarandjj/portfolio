@@ -148,6 +148,10 @@
 @media (max-width: 960px) { .contact-grid { grid-template-columns: 1fr; gap: 36px; } }
 
 .form[hidden] { display: none; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field-pair[hidden] { display: none; }
+.field label .opt { text-transform: none; letter-spacing: 0; opacity: 0.75; }
+@media (max-width: 560px) { .field-pair { grid-template-columns: 1fr; } }
 .sec-h { max-width: none; }
 
 /* ---------- live demo phone ---------- */

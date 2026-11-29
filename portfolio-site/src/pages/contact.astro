@@ -31,7 +31,7 @@ const jsonLd = [
 
       <div class="contact-grid">
         <div>
-          <form class="form" id="form" action={FORM_ENDPOINT} method="post" novalidate data-clarity-mask="true">
+          <form class="form" id="form" action={FORM_ENDPOINT} method="post" novalidate data-clarity-mask="true" data-apps={JSON.stringify(Object.fromEntries(projects.map((p) => [p.id, p.data.name])))}>
             <div class="field">
               <label for="name">Name</label>
               <input id="name" name="name" autocomplete="name" required />
@@ -47,10 +47,28 @@ const jsonLd = [
               <select id="topic" name="topic">
                 <option value="project">A new project</option>
                 <option value="question">A question</option>
-                {projects.map((p) => <option value={p.id}>News about {p.data.name}</option>)}
+                <option value="news">News about one of my apps</option>
                 <option value="other">Something else</option>
               </select>
+              <input type="hidden" name="app" id="app" disabled />
             </div>
+            <fieldset class="field-pair" id="project-extra">
+              <legend class="sr-only">About the project (optional)</legend>
+              <div class="field">
+                <label for="timeline">When do you want to start? <span class="opt">optional</span></label>
+                <select id="timeline" name="timeline">
+                  <option value="">Choose one</option>
+                  <option>As soon as possible</option>
+                  <option>In the next 1 to 3 months</option>
+                  <option>More than 3 months from now</option>
+                  <option>Just exploring for now</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="budget">Rough budget <span class="opt">optional</span></label>
+                <input id="budget" name="budget" placeholder="A range is fine, in ₹ or $" />
+              </div>
+            </fieldset>
             <div class="field">
               <label for="message">Message</label>
               <textarea id="message" name="message" required></textarea>
@@ -98,12 +116,27 @@ const jsonLd = [
     const topic = form.querySelector<HTMLSelectElement>('#topic')!;
     const message = form.querySelector<HTMLTextAreaElement>('#message')!;
 
-    // /contact?topic=nirai pre-selects "News about Nirai" and a starter message
-    const wanted = new URLSearchParams(location.search).get('topic');
-    if (wanted && [...topic.options].some((o) => o.value === wanted)) {
+    const app = form.querySelector<HTMLInputElement>('#app')!;
+    const extra = form.querySelector<HTMLFieldSetElement>('#project-extra')!;
+    const apps: Record<string, string> = JSON.parse(form.dataset.apps ?? '{}');
+
+    // Timeline and budget only matter for a new project. A disabled fieldset is not sent.
+    const syncExtra = () => {
+      extra.disabled = topic.value !== 'project';
+      extra.hidden = extra.disabled;
+    };
+    topic.addEventListener('change', syncExtra);
+
+    // /contact?topic=nirai (from "Get notified when it ships") picks "News about one of my apps",
+    // sends which app as a hidden field, and starts the message
+    const wanted = new URLSearchParams(location.search).get('topic') ?? '';
+    if (apps[wanted]) {
+      topic.value = 'news';
+      app.value = apps[wanted];
+      app.disabled = false;
+      if (!message.value) message.value = `I'd like to hear when ${apps[wanted]} is available.`;
+    } else if ([...topic.options].some((o) => o.value === wanted)) {
       topic.value = wanted;
-      const label = topic.selectedOptions[0].textContent?.replace('News about ', '') ?? wanted;
-      if (!message.value) message.value = `I'd like to hear when ${label} is available.`;
     }
 
     // /contact?need=app (from the home page's "What do you need?" buttons) picks the topic and starts the message
@@ -119,6 +152,7 @@ const jsonLd = [
       topic.value = need[0];
       if (!message.value) message.value = need[1];
     }
+    syncExtra();
 
     const setErr = (field: string, text: string) => {
       const el = form.querySelector<HTMLElement>(`[data-err="${field}"]`);

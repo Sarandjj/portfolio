@@ -82,9 +82,9 @@ h1 .line:nth-child(3) span { animation-delay: 0.16s; }
 .win-page { display: none; flex-direction: column; flex: 1; min-height: 0; }
 .win-page.on { display: flex; }
 .win header { padding: 58px 22px 18px; color: #fff; }
-.win h3:focus { outline: none; }
+.win h2:focus { outline: none; }
 .win header small { font-family: var(--mono); font-size: 10px; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.06em; }
-.win header h3 { font-size: 26px; letter-spacing: -0.03em; font-weight: 600; line-height: 1.1; margin-top: 4px; }
+.win header h2 { font-size: 26px; letter-spacing: -0.03em; font-weight: 600; line-height: 1.1; margin-top: 4px; max-width: none; }
 .win .body { padding: 16px 22px; font-size: 13px; color: #4b4b46; overflow: auto; flex: 1; }
 .win .body p + p { margin-top: 10px; }
 .win .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
