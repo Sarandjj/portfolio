@@ -29,6 +29,12 @@ Because the value is fixed when the app is compiled, a normal build can never sw
 
 What the flag changes depends on where each app keeps its data.
 
+<figure class="diagram">
+<a class="d-light" href="/diagrams/live-flutter-demos-with-fake-data-light-1600.webp"><img src="/diagrams/live-flutter-demos-with-fake-data-light-800.webp" srcset="/diagrams/live-flutter-demos-with-fake-data-light-800.webp 800w, /diagrams/live-flutter-demos-with-fake-data-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="913" alt="Diagram: the real app built for the web with --dart-define=DEMO_MODE=true, split three ways. FinWise keeps data on the device, so the demo is built without the Supabase settings and seeds the local database with made-up accounts, budgets and a Goa trip, with a reset option. Nirai starts fresh on every visit with an in-memory Drift database seeded through the app's own repositories. NallHub keeps data on the server, so its Supabase client stays and a custom HTTP client answers /auth/v1, /rest/v1, /rest/v1/rpc and /functions/v1 from memory with a 60 ms delay." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/live-flutter-demos-with-fake-data-dark-1600.webp"><img src="/diagrams/live-flutter-demos-with-fake-data-dark-800.webp" srcset="/diagrams/live-flutter-demos-with-fake-data-dark-800.webp 800w, /diagrams/live-flutter-demos-with-fake-data-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="913" alt="Diagram: the real app built for the web with --dart-define=DEMO_MODE=true, split three ways. FinWise keeps data on the device, so the demo is built without the Supabase settings and seeds the local database with made-up accounts, budgets and a Goa trip, with a reset option. Nirai starts fresh on every visit with an in-memory Drift database seeded through the app's own repositories. NallHub keeps data on the server, so its Supabase client stays and a custom HTTP client answers /auth/v1, /rest/v1, /rest/v1/rpc and /functions/v1 from memory with a 60 ms delay." loading="lazy" decoding="async"></a>
+<figcaption>One flag, three different answers to the same question: where does the data come from?</figcaption>
+</figure>
+
 ## FinWise: the data already lives on the device
 
 FinWise is offline-first. It writes everything to a local database first and only syncs when you set up an account. So the demo needed very little:

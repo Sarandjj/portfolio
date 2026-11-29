@@ -181,6 +181,19 @@
 .meta { font-size: 12.5px; color: var(--muted); }
 .meta a { text-decoration: underline; text-underline-offset: 3px; }
 .post-page { max-width: none; }
+/* blog diagrams: a light and a dark image, the theme picks one (scripts/make-diagrams.mjs) */
+.prose .diagram { margin: 28px 0 30px; }
+.prose .diagram a { display: block; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; cursor: zoom-in; }
+.prose .diagram img { display: block; width: 100%; height: auto; }
+.prose .diagram figcaption { margin-top: 10px; font-size: 14.5px; color: var(--muted); max-width: 66ch; }
+.prose .diagram .d-dark { display: none; }
+@media (max-width: 640px) { .prose .diagram figcaption::after { content: ' Tap the diagram to open it full size.'; } }
+:root[data-theme='dark'] .prose .diagram .d-light { display: none; }
+:root[data-theme='dark'] .prose .diagram .d-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .prose .diagram .d-light { display: none; }
+  :root:not([data-theme='light']) .prose .diagram .d-dark { display: block; }
+}
 .prose pre { background: var(--paper2); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; overflow-x: auto; margin: 0 0 18px; max-width: 100%; }
 .prose pre code { background: none; padding: 0; font-size: 13.5px; line-height: 1.6; }
 .prose ol { padding-left: 22px; margin: 0 0 14px; max-width: 66ch; }

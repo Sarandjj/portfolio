@@ -33,6 +33,12 @@ That is the whole story. My notes from that day say it plainly: a calm outline t
 
 One thing made that cheap: every feature (document scan, ID card sides, image-to-PDF, one-shot OCR) reaches the camera through a single function. Swapping the scanner was one change in one place, not a hunt through the app.
 
+<figure class="diagram">
+<a class="d-light" href="/diagrams/clean-scanner-ml-kit-light-1600.webp"><img src="/diagrams/clean-scanner-ml-kit-light-800.webp" srcset="/diagrams/clean-scanner-ml-kit-light-800.webp 800w, /diagrams/clean-scanner-ml-kit-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="956" alt="Diagram: document scan, ID card sides, image to PDF and one-shot OCR all reach the camera through one function, which now uses Google's ML Kit document scanner. My own four-corner detector still runs for gallery imports, feeding the crop verify screen with four draggable corners and a loupe, which Crop in page review also uses." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/clean-scanner-ml-kit-dark-1600.webp"><img src="/diagrams/clean-scanner-ml-kit-dark-800.webp" srcset="/diagrams/clean-scanner-ml-kit-dark-800.webp 800w, /diagrams/clean-scanner-ml-kit-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="956" alt="Diagram: document scan, ID card sides, image to PDF and one-shot OCR all reach the camera through one function, which now uses Google's ML Kit document scanner. My own four-corner detector still runs for gallery imports, feeding the crop verify screen with four draggable corners and a loupe, which Crop in page review also uses." loading="lazy" decoding="async"></a>
+<figcaption>One camera entry point made the switch back to ML Kit a one-line change. The detector kept the jobs ML Kit never did.</figcaption>
+</figure>
+
 ## What survived
 
 Going back did not mean the work was wasted. The vision code is still used where ML Kit never ran at all:

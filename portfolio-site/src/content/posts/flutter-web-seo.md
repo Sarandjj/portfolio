@@ -17,6 +17,12 @@ I build apps in Flutter, so my first portfolio was a Flutter web app too. It had
 
 **All the SEO lived in one file.** A title, a description and some structured data in `index.html`, copied into the build with `robots.txt` and a sitemap. Fine for one page, but there was only ever one page.
 
+<figure class="diagram">
+<a class="d-light" href="/diagrams/flutter-web-seo-light-1600.webp"><img src="/diagrams/flutter-web-seo-light-800.webp" srcset="/diagrams/flutter-web-seo-light-800.webp 800w, /diagrams/flutter-web-seo-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="858" alt="Diagram: on the old Flutter web site, /about, /projects and any made-up path all answered 200 OK with the same index.html, which held a canvas and a script, almost no text, one title and description, and no real not-found page. On the Astro site, /about is its own about.html with the full text, its own title, description and canonical link, structured data and a share image, and an unknown path returns a real 404." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/flutter-web-seo-dark-1600.webp"><img src="/diagrams/flutter-web-seo-dark-800.webp" srcset="/diagrams/flutter-web-seo-dark-800.webp 800w, /diagrams/flutter-web-seo-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="858" alt="Diagram: on the old Flutter web site, /about, /projects and any made-up path all answered 200 OK with the same index.html, which held a canvas and a script, almost no text, one title and description, and no real not-found page. On the Astro site, /about is its own about.html with the full text, its own title, description and canonical link, structured data and a share image, and an unknown path returns a real 404." loading="lazy" decoding="async"></a>
+<figcaption>What a crawler gets for the same address, before and after.</figcaption>
+</figure>
+
 ## What I moved to
 
 The site is now built with **Astro**. At build time it turns each page into a finished HTML file, so a crawler gets the full text without running any code. JavaScript only adds extras on top, like the theme switch and the animations; the words are there without it.

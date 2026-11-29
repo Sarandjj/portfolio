@@ -18,10 +18,11 @@ What can happen next: someone copies the key and uses your quota, you hit the pr
 
 In Coin18, a crypto research app, the Flutter app never talks to the data provider. It talks to one small Node.js and Express service of mine, and only that service holds the provider's key.
 
-```
-Flutter app  →  Coin18 API (Node.js)  →  Market data provider
-                (holds the key)
-```
+<figure class="diagram">
+<a class="d-light" href="/diagrams/never-put-api-keys-in-a-mobile-app-light-1600.webp"><img src="/diagrams/never-put-api-keys-in-a-mobile-app-light-800.webp" srcset="/diagrams/never-put-api-keys-in-a-mobile-app-light-800.webp 800w, /diagrams/never-put-api-keys-in-a-mobile-app-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="878" alt="Diagram: with the key inside the app, the app sends the key to the data provider and anyone who unpacks the app can copy it and use it. With the key on your own server, the Flutter app knows only the /v1 address of the Coin18 API (Node.js and Express), which holds the key, caches responses for 60 to 300 seconds, trims them from about 300 KB to 2 KB, returns the last good answer if the provider fails, and calls the market data provider through a replaceable adapter." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/never-put-api-keys-in-a-mobile-app-dark-1600.webp"><img src="/diagrams/never-put-api-keys-in-a-mobile-app-dark-800.webp" srcset="/diagrams/never-put-api-keys-in-a-mobile-app-dark-800.webp 800w, /diagrams/never-put-api-keys-in-a-mobile-app-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="878" alt="Diagram: with the key inside the app, the app sends the key to the data provider and anyone who unpacks the app can copy it and use it. With the key on your own server, the Flutter app knows only the /v1 address of the Coin18 API (Node.js and Express), which holds the key, caches responses for 60 to 300 seconds, trims them from about 300 KB to 2 KB, returns the last good answer if the provider fails, and calls the market data provider through a replaceable adapter." loading="lazy" decoding="async"></a>
+<figcaption>Top: the key ships with every copy of the app. Bottom: the app only knows my API, and only the server holds the key.</figcaption>
+</figure>
 
 The app only knows the base address of my API. The key never leaves the server, so there is nothing in the app to steal.
 

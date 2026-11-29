@@ -10,7 +10,8 @@ export async function getPosts(): Promise<Post[]> {
 
 /** Rough reading time from the raw markdown, at 200 words a minute. */
 export function readingMinutes(body: string | undefined): number {
-  const words = (body ?? '').split(/\s+/).filter(Boolean).length;
+  // diagrams are HTML blocks; their alt text is not reading time
+  const words = (body ?? '').replace(/<figure[\s\S]*?<\/figure>/g, '').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
 

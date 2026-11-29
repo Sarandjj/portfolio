@@ -14,6 +14,11 @@ import { SITE, STATUS_LABEL } from '../data/site';
  */
 const strip = (md: string | undefined) =>
   (md ?? '')
+    // a blog diagram becomes its description (the alt text), once
+    .replace(/<figure class="diagram">[\s\S]*?<\/figure>/g, (f) => {
+      const alt = f.match(/alt="([^"]*)"/)?.[1];
+      return alt ? `[${alt}]` : '';
+    })
     .replace(/<[^>]+>/g, '') // the odd inline HTML tag in case studies
     // nest the page's own headings under this file's "### Page" heading
     .replace(/^(#{1,4}) /gm, (_, h: string) => `${'#'.repeat(h.length + 2)} `)

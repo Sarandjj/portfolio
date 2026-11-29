@@ -20,6 +20,12 @@ In Drift you can declare foreign keys with `onDelete: KeyAction.cascade` or `Key
 
 SQLite runs those actions when a row is **deleted**. An `UPDATE ... SET isDeleted = 1` is not a delete, so **none of them run**. The moment deletes became tombstones, every cascade in the schema silently switched off. Nothing crashes. The data just becomes inconsistent: a deleted category's transactions still point at it, a deleted space still has members.
 
+<figure class="diagram">
+<a class="d-light" href="/diagrams/finwise-soft-delete-drift-light-1600.webp"><img src="/diagrams/finwise-soft-delete-drift-light-800.webp" srcset="/diagrams/finwise-soft-delete-drift-light-800.webp 800w, /diagrams/finwise-soft-delete-drift-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="826" alt="Diagram: deleting a category three ways. A hard DELETE makes SQLite delete subcategories and budgets and set transactions and recurring rules to no category. A soft delete with UPDATE SET isDeleted = 1 runs none of that, so subcategories and budgets stay active and transactions still point at the deleted category. The fix, softDeleteCategory, does it all in one transaction: tombstones the category, its subcategories and budgets, sets transactions and rules to null, and bumps updatedAt on every row." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/finwise-soft-delete-drift-dark-1600.webp"><img src="/diagrams/finwise-soft-delete-drift-dark-800.webp" srcset="/diagrams/finwise-soft-delete-drift-dark-800.webp 800w, /diagrams/finwise-soft-delete-drift-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="826" alt="Diagram: deleting a category three ways. A hard DELETE makes SQLite delete subcategories and budgets and set transactions and recurring rules to no category. A soft delete with UPDATE SET isDeleted = 1 runs none of that, so subcategories and budgets stay active and transactions still point at the deleted category. The fix, softDeleteCategory, does it all in one transaction: tombstones the category, its subcategories and budgets, sets transactions and rules to null, and bumps updatedAt on every row." loading="lazy" decoding="async"></a>
+<figcaption>The middle column is the trap: no error, just data that no longer adds up.</figcaption>
+</figure>
+
 ## Finding every one
 
 Before touching code, I listed every relationship that depended on a cascade or set-null. In FinWise that was ten of them:
