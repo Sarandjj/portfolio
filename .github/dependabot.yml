@@ -1,0 +1,32 @@
+# Dependabot opens a pull request when a dependency has a new version or a security fix.
+# Each pull request runs the Site workflow (build, checks, preview), so a green one is safe to merge.
+# Updates are grouped so there is about one pull request a week per ecosystem, not one per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /portfolio-site
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      everything-else:
+        patterns: ['*']
+        exclude-patterns: ['astro', '@astrojs/*']
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Kolkata
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

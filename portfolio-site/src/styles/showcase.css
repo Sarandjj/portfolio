@@ -32,7 +32,7 @@
 /* section heading on inner pages with a small numbered kicker, like the home page */
 .kick { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 14px; }
 .kick::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.kick .ta-label { order: 3; text-transform: none; letter-spacing: 0; color: var(--zari); font-size: 13px; }
+.kick .ta-label { order: 3; text-transform: none; letter-spacing: 0; color: var(--zari-text); font-size: 13px; }
 
 
 /* ---------- process: cards under a line that fills as you scroll; each lights when the line reaches it ---------- */

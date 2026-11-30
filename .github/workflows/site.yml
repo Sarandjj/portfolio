@@ -1,7 +1,7 @@
 # Builds and checks the site (portfolio-site/) on every pull request, and deploys it to
 # sarankumar.dev when something is merged into main.
 #
-#   Pull request  -> build, run scripts/check-site.mjs, and (once the Firebase key is set up)
+#   Pull request  -> build, run the checks (site, accessibility, Lighthouse), and
 #                    publish a preview at a temporary address and comment it on the pull request.
 #   Push to main  -> build, check, deploy to the live site, then tell IndexNow which pages changed.
 #
@@ -51,6 +51,21 @@ jobs:
       - run: npm run build
       - name: Check the built site
         run: node scripts/check-site.mjs
+
+      - name: Install a browser for the accessibility check
+        run: npx playwright install --with-deps chromium
+      - name: Check accessibility (axe, every page, light and dark, and Tamil)
+        run: node scripts/check-a11y.mjs
+      - name: Check Lighthouse scores (performance, accessibility, best practices, SEO)
+        run: node scripts/check-lighthouse.mjs
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: portfolio-site/.lighthouseci/reports
+          retention-days: 14
+          if-no-files-found: ignore
 
       # ---- pull requests: a preview copy at its own address, kept for 7 days ----
       - name: Deploy a preview

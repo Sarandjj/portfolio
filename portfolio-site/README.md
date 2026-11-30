@@ -18,6 +18,9 @@ node scripts/make-og.mjs pages               # only about, contact, projects, se
 node scripts/make-og.mjs posts <slug> <slug> # only these blog posts (do this for every new post)
 node scripts/make-diagrams.mjs   # re-render the blog diagrams (scripts/diagrams/diagrams.html)
 npm run check      # check dist/: links, titles, descriptions, h1, alt text, JSON-LD, sitemap, size budgets
+npm run check:a11y        # axe accessibility check of every page, light and dark, and Tamil (uses your Chrome)
+npm run check:lighthouse  # Lighthouse scores for 5 key pages, 3 runs each (about 3 minutes)
+npm run check:links       # every external link (stores, demos, GitHub) and every live page still answers
 npm run deploy     # build, check, deploy to Firebase, then tell IndexNow which pages changed
 npm run indexnow -- --dry-run   # list the pages IndexNow would be told about, send nothing
 ```
@@ -32,6 +35,13 @@ The usual way is GitHub (`.github/workflows/site.yml` at the repo root):
   also publishes a preview at a temporary address (kept 7 days) and comments the link.
 - **Merge into `main`:** builds, checks, deploys to sarankumar.dev, then tells IndexNow only the
   pages whose sitemap date changed compared with the live site.
+- **Checks on both:** `npm run check`, the accessibility check and Lighthouse (performance 85+,
+  accessibility, best practices and SEO 90 to 95+, layout shift under 0.1). Lighthouse reports are
+  kept as a download on each run for 14 days.
+- **Every Monday** (`.github/workflows/health.yml`): checks every external link and every live page.
+  A failure shows as a red run and GitHub emails you.
+- **Dependabot** (`.github/dependabot.yml`) opens weekly pull requests for npm and GitHub Actions
+  updates; they run the same checks, so a green one is safe to merge.
 
 The workflow needs the repository secret `FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F`, made once
 with `firebase init hosting:github`. Without it, the checks still run and nothing is deployed.

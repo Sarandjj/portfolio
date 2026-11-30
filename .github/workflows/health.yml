@@ -1,0 +1,35 @@
+# Once a week, checks that every link the site points to still works (store listings, live demos,
+# GitHub, the form host) and that every page of sarankumar.dev answers. A failure shows as a red run
+# and GitHub emails you about it. Run it by hand any time from the Actions tab ("Run workflow").
+#
+# GitHub pauses scheduled workflows in repositories with no activity for 60 days; a commit or a
+# manual run turns it back on.
+name: Health
+
+on:
+  schedule:
+    - cron: '30 3 * * 1' # Mondays 03:30 UTC (09:00 in India)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio-site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: portfolio-site/.nvmrc
+          cache: npm
+          cache-dependency-path: portfolio-site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Check external links and the live site
+        run: node scripts/check-external.mjs

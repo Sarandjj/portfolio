@@ -50,7 +50,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={s.metaTitle} description={s.description} image="/og/services.png" jsonLd={jsonLd}>
+<Base title={s.metaTitle} description={s.description} image={`/og/services/${s.slug}.png`} jsonLd={jsonLd}>
   <div class="page svc-page" style={`--t1:${s.c1};--t2:${s.c2}`}>
     <div class="wrap">
       <Breadcrumb items={[{ label: 'Home', href: '/', ta: 'முகப்பு' }, { label: 'Services', href: '/services', ta: 'சேவைகள்' }, { label: s.name, ta: t.name }]} />
