@@ -1,6 +1,6 @@
 ---
 title: "I built my own document scanner, then went back to ML Kit"
-description: "I replaced Google's ML Kit document scanner with my own live edge detector, tested both on a real phone the same day, and went back, keeping the parts of mine that still earned their place."
+description: "I replaced Google's ML Kit document scanner with my own edge detector, tested both on a real phone the same day, and went back. Here is what I kept."
 date: 2026-10-27
 project: clean-scanner
 tags: [Flutter, ML Kit, Vision]
@@ -32,6 +32,12 @@ I compared my detector and ML Kit side by side on real documents, on a real phon
 That is the whole story. My notes from that day say it plainly: a calm outline that misses the page is worth less than a restless one that finds it. All the reasoning about frame rates and jitter did not outweigh what the camera showed. I switched the capture entry point back to ML Kit the same day.
 
 One thing made that cheap: every feature (document scan, ID card sides, image-to-PDF, one-shot OCR) reaches the camera through a single function. Swapping the scanner was one change in one place, not a hunt through the app.
+
+<figure class="diagram">
+<a class="d-light" href="/diagrams/clean-scanner-ml-kit-light-1600.webp"><img src="/diagrams/clean-scanner-ml-kit-light-800.webp" srcset="/diagrams/clean-scanner-ml-kit-light-800.webp 800w, /diagrams/clean-scanner-ml-kit-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="956" alt="Diagram: document scan, ID card sides, image to PDF and one-shot OCR all reach the camera through one function, which now uses Google's ML Kit document scanner. My own four-corner detector still runs for gallery imports, feeding the crop verify screen with four draggable corners and a loupe, which Crop in page review also uses." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/clean-scanner-ml-kit-dark-1600.webp"><img src="/diagrams/clean-scanner-ml-kit-dark-800.webp" srcset="/diagrams/clean-scanner-ml-kit-dark-800.webp 800w, /diagrams/clean-scanner-ml-kit-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="956" alt="Diagram: document scan, ID card sides, image to PDF and one-shot OCR all reach the camera through one function, which now uses Google's ML Kit document scanner. My own four-corner detector still runs for gallery imports, feeding the crop verify screen with four draggable corners and a loupe, which Crop in page review also uses." loading="lazy" decoding="async"></a>
+<figcaption>One camera entry point made the switch back to ML Kit a one-line change. The detector kept the jobs ML Kit never did.</figcaption>
+</figure>
 
 ## What survived
 

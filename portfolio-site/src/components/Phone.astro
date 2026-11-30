@@ -3,7 +3,8 @@ import Mayil from './Mayil.astro';
 import AppIcon from './AppIcon.astro';
 import { STATUS_LABEL, SITE } from '../data/site';
 import { getProjects } from '../lib/projects';
-const PROJECTS = (await getProjects()).map((p) => ({ slug: p.id, ...p.data }));
+import { shots } from '../lib/shots';
+const PROJECTS = await Promise.all((await getProjects()).map(async (p) => ({ slug: p.id, ...p.data, shots: await shots(p.data.screens) })));
 ---
 
 <div class="device">
@@ -76,20 +77,20 @@ const PROJECTS = (await getProjects()).map((p) => ({ slug: p.id, ...p.data }));
               <div class="splash" aria-hidden="true"><i><AppIcon name={p.slug} /></i><b>{p.name}</b></div>
               <header style={`background:linear-gradient(135deg,${p.c1},${p.c2})`}>
                 <small>{p.kind}</small>
-                <h3 tabindex="-1">{p.name}</h3>
+                <h2 tabindex="-1">{p.name}</h2>
               </header>
               <div class="body">
                 <span class="badge" data-status={p.status}>{STATUS_LABEL[p.status]}</span>
                 <p>{p.summary}</p>
-                {p.screens.length > 0 && (
+                {p.shots.length > 0 && (
                   <div class="wscreens" aria-label={`${p.name} screens`}>
-                    {p.screens.map((sc) => <img src={sc.src} alt={sc.alt} width="540" height="979" loading="lazy" decoding="async" />)}
+                    {p.shots.map((sc) => <img src={sc.src} srcset={sc.srcset} sizes="120px" alt={sc.alt} width={sc.width} height={sc.height} loading="lazy" decoding="async" />)}
                   </div>
                 )}
                 <div class="chips">{p.stack.map((s) => <span>{s}</span>)}</div>
                 <div class="row">Platforms<span>{p.platforms}</span></div>
                 <ul>{p.works.map((w) => <li>{w}</li>)}</ul>
-                <a class="go" href={`/projects/${p.slug}`}>Read the case study</a>
+                <a class="go" href={`/projects/${p.slug}`}>Read the case study<span class="sr-only"> for {p.name}</span></a>
               </div>
             </div>
           ))
@@ -98,7 +99,7 @@ const PROJECTS = (await getProjects()).map((p) => ({ slug: p.id, ...p.data }));
         <div class="win-page" id="app-about">
           <header style="background:linear-gradient(135deg,#141412,#3a3a36)">
             <small>About</small>
-            <h3 tabindex="-1">Hi, I'm Saran</h3>
+            <h2 tabindex="-1">Hi, I'm Saran</h2>
           </header>
           <div class="body">
             <p>Mobile and full-stack developer from Tamil Nadu, India.</p>
@@ -112,7 +113,7 @@ const PROJECTS = (await getProjects()).map((p) => ({ slug: p.id, ...p.data }));
         <div class="win-page" id="app-stack">
           <header style="background:linear-gradient(135deg,#141412,#2bb673)">
             <small>Toolbox</small>
-            <h3 tabindex="-1">My stack</h3>
+            <h2 tabindex="-1">My stack</h2>
           </header>
           <div class="body">
             <div class="row">Mobile<span>Flutter, Dart</span></div>
@@ -127,7 +128,7 @@ const PROJECTS = (await getProjects()).map((p) => ({ slug: p.id, ...p.data }));
         <div class="win-page" id="app-writing">
           <header style="background:linear-gradient(135deg,#ffb020,#ff4f1f)">
             <small>Writing</small>
-            <h3 tabindex="-1">Notes from building</h3>
+            <h2 tabindex="-1">Notes from building</h2>
           </header>
           <div class="body">
             <p>Short engineering notes from the apps on this phone: offline sync, soft deletes, on-device scanning, and keeping API keys out of apps.</p>

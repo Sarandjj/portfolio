@@ -1,5 +1,6 @@
 ---
 title: "Soft deletes in Drift: SQLite's onDelete does not fire on UPDATE"
+seoTitle: "Soft deletes in Drift: onDelete does not fire on UPDATE"
 description: "Why turning deletes into tombstones for sync silently switches off every foreign-key cascade, and how FinWise rebuilt them by hand across 8 tables."
 date: 2026-10-27
 project: finwise
@@ -19,6 +20,12 @@ Here is the catch I want to write down.
 In Drift you can declare foreign keys with `onDelete: KeyAction.cascade` or `KeyAction.setNull`. While deletes were hard deletes, those were free. Delete an account and its transactions went with it. Delete a category and its subcategories followed, and transactions pointing at it were set to "no category".
 
 SQLite runs those actions when a row is **deleted**. An `UPDATE ... SET isDeleted = 1` is not a delete, so **none of them run**. The moment deletes became tombstones, every cascade in the schema silently switched off. Nothing crashes. The data just becomes inconsistent: a deleted category's transactions still point at it, a deleted space still has members.
+
+<figure class="diagram">
+<a class="d-light" href="/diagrams/finwise-soft-delete-drift-light-1600.webp"><img src="/diagrams/finwise-soft-delete-drift-light-800.webp" srcset="/diagrams/finwise-soft-delete-drift-light-800.webp 800w, /diagrams/finwise-soft-delete-drift-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="826" alt="Diagram: deleting a category three ways. A hard DELETE makes SQLite delete subcategories and budgets and set transactions and recurring rules to no category. A soft delete with UPDATE SET isDeleted = 1 runs none of that, so subcategories and budgets stay active and transactions still point at the deleted category. The fix, softDeleteCategory, does it all in one transaction: tombstones the category, its subcategories and budgets, sets transactions and rules to null, and bumps updatedAt on every row." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/finwise-soft-delete-drift-dark-1600.webp"><img src="/diagrams/finwise-soft-delete-drift-dark-800.webp" srcset="/diagrams/finwise-soft-delete-drift-dark-800.webp 800w, /diagrams/finwise-soft-delete-drift-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="826" alt="Diagram: deleting a category three ways. A hard DELETE makes SQLite delete subcategories and budgets and set transactions and recurring rules to no category. A soft delete with UPDATE SET isDeleted = 1 runs none of that, so subcategories and budgets stay active and transactions still point at the deleted category. The fix, softDeleteCategory, does it all in one transaction: tombstones the category, its subcategories and budgets, sets transactions and rules to null, and bumps updatedAt on every row." loading="lazy" decoding="async"></a>
+<figcaption>The middle column is the trap: no error, just data that no longer adds up.</figcaption>
+</figure>
 
 ## Finding every one
 

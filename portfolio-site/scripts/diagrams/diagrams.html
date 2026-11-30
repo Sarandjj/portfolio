@@ -1,0 +1,265 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  The blog diagrams. scripts/make-diagrams.mjs opens this page once per diagram and theme
+  (?d=<post-slug>&theme=light|dark), screenshots it and writes public/diagrams/<slug>-<theme>-<w>.webp.
+  Only the section whose id matches ?d is shown.
+-->
+<style>
+@font-face { font-family: G; src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'); font-weight: 100 900; }
+@font-face { font-family: GM; src: url('../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2'); font-weight: 100 900; }
+@font-face { font-family: IS; src: url('../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2'); font-style: italic; }
+
+:root { --bg: #fbfaf6; --box: #f3f0e8; --ink: #141412; --muted: #605c53; --line: #dcd7c9; --accent: #ff4f1f; --accent-text: #c93a10;
+  --good: #1a7f4e; --good-bg: rgba(43, 182, 115, .12); --bad: #b42318; --bad-bg: rgba(220, 38, 38, .08); --hi-bg: rgba(255, 79, 31, .08); }
+.dark { --bg: #1b1b18; --box: #11110f; --ink: #f1ede3; --muted: #a39e92; --line: #34332d; --accent: #ff5a2c; --accent-text: #ff7a52;
+  --good: #4fd18f; --good-bg: rgba(43, 182, 115, .14); --bad: #ff8a80; --bad-bg: rgba(255, 99, 88, .1); --hi-bg: rgba(255, 90, 44, .1); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { width: 1000px; color: var(--ink); font-family: G; font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+section { display: none; padding: 40px; }
+section.on { display: block; }
+
+.kicker { font-family: GM; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.title { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 28px; }
+.title em { font-family: IS; font-style: italic; font-weight: 400; color: var(--accent-text); font-size: 1.12em; }
+.row { display: flex; align-items: stretch; gap: 0; }
+.center { align-items: center; }
+.grow { flex: 1; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+
+.box { background: var(--box); border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.box.hi { border-color: var(--accent); background: var(--hi-bg); }
+.box.good { border-color: var(--good); background: var(--good-bg); }
+.box.bad { border-color: var(--bad); background: var(--bad-bg); }
+.box small, .lab { display: block; font-family: GM; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.box b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.box p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+.box ul { list-style: none; margin-top: 8px; display: grid; gap: 5px; font-size: 15px; }
+.box li::before { content: '·'; color: var(--muted); margin-right: 7px; }
+.good .verdict { color: var(--good); }
+.bad .verdict { color: var(--bad); }
+.verdict { font-family: GM; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; display: block; }
+code, .code { font-family: GM; font-size: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 2px 7px; white-space: nowrap; }
+.chip { display: inline-block; font-family: GM; font-size: 13px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; margin: 6px 4px 0 0; }
+.key { color: var(--accent-text); font-weight: 600; }
+.note { margin-top: 22px; font-size: 15px; color: var(--muted); }
+
+/* arrows */
+.arrow { position: relative; flex: 0 0 76px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.arrow::before { content: ''; width: 100%; height: 2px; background: var(--muted); }
+.arrow::after { content: ''; position: absolute; right: 0; top: 50%; translate: 0 -50%; border: 7px solid transparent; border-left: 10px solid var(--muted); border-right: 0; }
+.arrow.both::before { width: calc(100% - 20px); }
+.arrow.both i { position: absolute; left: 0; top: 50%; translate: 0 -50%; border: 7px solid transparent; border-right: 10px solid var(--muted); border-left: 0; }
+.arrow span { position: absolute; bottom: calc(50% + 8px); font-family: GM; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.arrow.hi::before { background: var(--accent); } .arrow.hi::after { border-left-color: var(--accent); }
+.arrow.bad::before { background: var(--bad); } .arrow.bad::after { border-left-color: var(--bad); }
+.arrow.rev::after { right: auto; left: 0; border-left: 0; border-right: 10px solid var(--bad); }
+.down { height: 34px; position: relative; display: flex; justify-content: center; }
+.down::before { content: ''; width: 2px; height: 100%; background: var(--muted); }
+.down::after { content: ''; position: absolute; bottom: 0; left: 50%; translate: -50% 0; border: 7px solid transparent; border-top: 10px solid var(--muted); border-bottom: 0; }
+.down span { position: absolute; left: calc(50% + 12px); top: 50%; translate: 0 -50%; font-family: GM; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* numbered steps */
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; counter-reset: s; }
+.steps .box { padding: 14px; }
+.steps .box::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--bg); font-family: GM; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.steps .box.hi::before { background: var(--accent); color: #fff; }
+.steps b { font-size: 16px; }
+.steps p { font-size: 14px; }
+
+.cols { display: grid; gap: 16px; }
+.c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: 1fr 1fr 1fr; }
+.lane + .lane { margin-top: 26px; }
+.lane > .lab { margin-bottom: 10px; }
+.file { display: flex; gap: 10px; align-items: center; margin-top: 10px; background: var(--bg); border: 1px dashed var(--muted); border-radius: 10px; padding: 8px 12px; font-family: GM; font-size: 13px; }
+.file svg { flex: none; }
+.req { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin-top: 10px; font-size: 14px; align-items: center; }
+.req code { font-size: 13px; }
+.own { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.own div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; font-weight: 500; }
+.own div span { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<!-- 1. Nirai: sync through the user's own Google Drive -->
+<section id="nirai-drive-sync-no-backend">
+  <p class="kicker">Nirai · sync with no backend</p>
+  <p class="title">Two phones, one file, <em>no server of mine.</em></p>
+  <div class="row center">
+    <div class="box grow"><small>Phone A</small><b>Local SQLite (Drift)</b><p>Every change is saved here first, so the app works offline.</p></div>
+    <div class="arrow both" style="flex-basis:92px"><i></i><span>sync</span></div>
+    <div class="box hi" style="flex:1.25">
+      <small>The user's own Google Drive</small><b>Private app-data folder</b>
+      <div class="file"><svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 1h9l5 5v15H2z"/><path d="M11 1v5h5"/></svg>
+        <span>sync.json · 9 tables · version · SHA-256</span></div>
+    </div>
+    <div class="arrow both" style="flex-basis:92px"><i></i><span>sync</span></div>
+    <div class="box grow"><small>Phone B</small><b>Local SQLite (Drift)</b><p>Same app, same rules. Ends up with identical data.</p></div>
+  </div>
+  <p class="lab" style="margin:30px 0 10px">One sync run (on resume, on a timer, or on tap)</p>
+  <div class="steps">
+    <div class="box"><b>Snapshot</b><p>Read all local tables into memory</p></div>
+    <div class="box"><b>Download</b><p>Fetch the one sync file from Drive</p></div>
+    <div class="box hi"><b>Merge</b><p><span class="code" style="font-size:12px">mergePayloads</span>, a pure function: two payloads in, one out</p></div>
+    <div class="box"><b>Apply</b><p>Write the result to SQLite in one transaction</p></div>
+    <div class="box"><b>Upload</b><p>Send the merged file back to Drive</p></div>
+  </div>
+</section>
+
+<!-- 2. Coin18: the key lives on the server -->
+<section id="never-put-api-keys-in-a-mobile-app">
+  <p class="kicker">Coin18 · where the API key lives</p>
+  <p class="title">Anything inside the app <em>can be pulled out of it.</em></p>
+  <div class="lane">
+    <p class="lab">✗ Key inside the app</p>
+    <div class="row center">
+      <div class="box bad" style="flex:0 0 230px"><span class="verdict">Exposed</span><b>Flutter app</b><p>The provider's key is a string in the app file.</p></div>
+      <div class="arrow bad" style="flex-basis:120px"><span>sends the key</span></div>
+      <div class="box" style="flex:0 0 200px"><b>Data provider</b><p>Bills your quota for every call.</p></div>
+      <div class="arrow bad rev" style="flex-basis:120px"><span>uses your key</span></div>
+      <div class="box bad grow"><b>Anyone</b><p>Downloads the app, unpacks it and copies the key.</p></div>
+    </div>
+  </div>
+  <div class="lane">
+    <p class="lab">✓ Key on a small server of your own</p>
+    <div class="row center">
+      <div class="box good" style="flex:0 0 230px"><span class="verdict">Nothing to steal</span><b>Flutter app</b><p>Knows only the address of <span class="code">/v1</span> of your API.</p></div>
+      <div class="arrow hi" style="flex-basis:70px"></div>
+      <div class="box hi grow"><small>Coin18 API · Node.js + Express</small><b><span class="key">🔑 Holds the key</span></b>
+        <ul><li>Cache: 60 to 300 seconds per endpoint</li><li>Trims responses: ~300 KB → ~2 KB</li><li>Last good answer if the provider fails</li></ul></div>
+      <div class="arrow hi" style="flex-basis:70px"></div>
+      <div class="box" style="flex:0 0 200px"><b>Market data provider</b><p>Behind an adapter, so it can be replaced.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. FinWise: tombstones switch off cascades -->
+<section id="finwise-soft-delete-drift">
+  <p class="kicker">FinWise · deleting a category</p>
+  <p class="title">SQLite runs <span class="code" style="font-size:22px">onDelete</span> on a DELETE, <em>not on an UPDATE.</em></p>
+  <div class="cols c3">
+    <div class="stack">
+      <div class="box"><small>Before sync</small><b>Hard delete</b><p><span class="code">DELETE FROM categories</span></p></div>
+      <div class="down"></div>
+      <div class="box good"><span class="verdict">SQLite does the rest</span>
+        <ul><li>Subcategories deleted</li><li>Budgets deleted</li><li>Transactions set to no category</li><li>Recurring rules set to no category</li></ul></div>
+    </div>
+    <div class="stack">
+      <div class="box"><small>After adding sync</small><b>Soft delete (tombstone)</b><p><span class="code">UPDATE … SET isDeleted = 1</span></p></div>
+      <div class="down"></div>
+      <div class="box bad"><span class="verdict">Nothing runs</span>
+        <ul><li>Subcategories still active</li><li>Budgets still active</li><li>Transactions still point at it</li><li>No error, just bad data</li></ul></div>
+    </div>
+    <div class="stack">
+      <div class="box hi"><small>The fix</small><b>Cascades rebuilt by hand</b><p><span class="code">softDeleteCategory(id)</span></p></div>
+      <div class="down"></div>
+      <div class="box good"><span class="verdict">One transaction</span>
+        <ul><li>Tombstone the category</li><li>Tombstone its subcategories and budgets</li><li>Set-null on transactions and rules</li><li>Bump <span class="code" style="font-size:12px">updatedAt</span> on every row</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Clean Scanner: one entry point to the camera -->
+<section id="clean-scanner-ml-kit">
+  <p class="kicker">Clean Scanner · after the side-by-side test</p>
+  <p class="title">ML Kit for the camera, <em>my detector where ML Kit never ran.</em></p>
+  <div class="lane">
+    <p class="lab">Live camera</p>
+    <div class="row center">
+      <div class="stack" style="flex:0 0 220px">
+        <div class="box" style="padding:10px 14px"><b style="font-size:16px">Document scan</b></div>
+        <div class="box" style="padding:10px 14px"><b style="font-size:16px">ID card sides</b></div>
+        <div class="box" style="padding:10px 14px"><b style="font-size:16px">Image to PDF</b></div>
+        <div class="box" style="padding:10px 14px"><b style="font-size:16px">One-shot OCR</b></div>
+      </div>
+      <div class="arrow" style="flex-basis:70px"></div>
+      <div class="box hi" style="flex:0 0 250px"><small>One function</small><b>The single camera entry point</b><p>Swapping the scanner was one change in one place.</p></div>
+      <div class="arrow hi" style="flex-basis:70px"></div>
+      <div class="box good grow"><span class="verdict">Found the edges better</span><b>Google ML Kit document scanner</b></div>
+    </div>
+  </div>
+  <div class="lane">
+    <p class="lab">Where my own vision code still runs</p>
+    <div class="row center">
+      <div class="box" style="flex:0 0 220px"><b style="font-size:16px">Gallery import</b><p>Never cropped by anything</p></div>
+      <div class="arrow" style="flex-basis:70px"></div>
+      <div class="box hi" style="flex:0 0 250px"><b>My four-corner detector</b><p>Finds a tilted page as a quad, not a rectangle</p></div>
+      <div class="arrow" style="flex-basis:70px"></div>
+      <div class="box grow"><b>Crop verify screen</b><p>Four draggable corners and a loupe, also used by Crop in page review</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Flutter web vs plain HTML for search -->
+<section id="flutter-web-seo">
+  <p class="kicker">What a search engine downloads</p>
+  <p class="title">Same site, <em>two very different pages.</em></p>
+  <div class="cols c2">
+    <div class="stack">
+      <p class="lab">Before · Flutter web</p>
+      <div class="box"><small>Request</small><b><span class="code">/about</span>, <span class="code">/projects</span>, <span class="code">/anything</span></b></div>
+      <div class="down"><span>all answer 200 OK</span></div>
+      <div class="box bad"><span class="verdict">One page with many names</span><b>The same index.html</b>
+        <ul><li>A canvas and a script</li><li>Almost no text in the HTML</li><li>One title and description for everything</li><li>No real "not found"</li></ul></div>
+    </div>
+    <div class="stack">
+      <p class="lab">Now · Astro, plain HTML</p>
+      <div class="box"><small>Request</small><b><span class="code">/about</span></b></div>
+      <div class="down"><span>its own file</span></div>
+      <div class="box good"><span class="verdict">A finished page</span><b>about.html</b>
+        <ul><li>The full text, no code needed to read it</li><li>Its own title, description and canonical link</li><li>Structured data and a share image</li><li><span class="code" style="font-size:12px">/anything</span> → a real 404</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Three ways to fake the data for a live demo -->
+<section id="live-flutter-demos-with-fake-data">
+  <p class="kicker">Live demos · same code, one build flag</p>
+  <p class="title">Where the data lives <em>decides the trick.</em></p>
+  <div class="box hi" style="text-align:center"><small>The real app, built for the web</small><b><span class="code" style="font-size:16px">--dart-define=DEMO_MODE=true</span></b></div>
+  <div class="cols c3" style="margin-top:0">
+    <div class="down"></div><div class="down"></div><div class="down"></div>
+  </div>
+  <div class="cols c3">
+    <div class="box"><small>FinWise · data on the device</small><b>Seed the local database</b>
+      <ul><li>Built without the Supabase settings, so no client, no sign-in, no network</li><li>Made-up accounts, budgets and a Goa trip</li><li>"Reset demo data" puts it back</li></ul></div>
+    <div class="box"><small>Nirai · fresh on every visit</small><b>An in-memory database</b>
+      <ul><li>In-memory Drift on the web (SQLite in WebAssembly)</li><li>Sample tasks go in through the app's own repositories</li><li>A reload starts clean</li></ul></div>
+    <div class="box"><small>NallHub · data on the server</small><b>A fake backend in memory</b>
+      <p>The Supabase client stays; its HTTP client answers from memory:</p>
+      <div class="req"><code>/auth/v1</code><span>sign-in</span><code>/rest/v1</code><span>tables</span><code>/rest/v1/rpc</code><span>database functions</span><code>/functions/v1</code><span>Edge Functions</span></div>
+      <p>60 ms delay on every answer</p></div>
+  </div>
+</section>
+
+<!-- 7. Accounts the client should own -->
+<section id="before-you-hire-an-app-developer">
+  <p class="kicker">Before you hire · who owns what</p>
+  <p class="title">Create these in your name, <em>then invite the developer.</em></p>
+  <div class="row center">
+    <div class="box good" style="flex:1.6"><span class="verdict">You own</span>
+      <div class="own">
+        <div>Google Play developer account<span>one-time fee</span></div>
+        <div>Apple Developer Program<span>yearly fee, for the App Store</span></div>
+        <div>Domain name<span>website and privacy policy</span></div>
+        <div>Firebase or Supabase project<span>and any service the app needs</span></div>
+        <div style="grid-column:span 2">Payment gateway account<span>if people will pay inside the app; it takes time to verify</span></div>
+      </div></div>
+    <div class="arrow hi" style="flex-basis:110px"><span>team member</span></div>
+    <div class="box" style="flex:0 0 220px"><small>The developer</small><b>Gets access, not ownership</b><p>Works inside your accounts as a team member.</p></div>
+  </div>
+  <p class="note">If the developer owns the store account, you do not fully own your app, and moving it later is painful.</p>
+</section>
+
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get('theme') === 'dark') document.documentElement.classList.add('dark');
+document.getElementById(q.get('d'))?.classList.add('on');
+</script>
+</body>
+</html>

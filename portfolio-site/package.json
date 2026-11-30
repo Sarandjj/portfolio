@@ -9,7 +9,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "node scripts/check-site.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
+    "deploy": "astro build && node scripts/check-site.mjs && firebase deploy --only hosting && node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

@@ -8,6 +8,8 @@ const projects = defineCollection({
     name: z.string(),
     kind: z.string(),
     summary: z.string(),
+    /** meta description for search results, when summary is longer than ~160 characters */
+    description: z.string().optional(),
     /** what Saran did on it, shown under the title. Used for client work. */
     role: z.string().optional(),
     status: z.enum(['live', 'beta', 'progress']),
@@ -55,8 +57,12 @@ const posts = defineCollection({
     /** one or two sentences, also used as the meta description */
     description: z.string(),
     date: z.coerce.date(),
-    /** the project this post comes from (a slug in src/content/projects) */
-    project: z.string(),
+    /** set when the post is meaningfully rewritten (not for typo fixes); shown as "Updated" and used as dateModified */
+    updated: z.coerce.date().optional(),
+    /** a shorter <title> for search results, when the headline is over 60 characters */
+    seoTitle: z.string().max(60).optional(),
+    /** the project this post comes from (a slug in src/content/projects); leave out for general posts */
+    project: z.string().optional(),
     tags: z.array(z.string()).default([]),
     /** false until Saran has read it and changed anything that is not how he would say it */
     reviewed: z.boolean().default(false),

@@ -33,6 +33,12 @@ This is the one people most often get wrong. Create these yourself and add the d
 
 If the developer owns the store account, you do not fully own your app, and moving it later is painful.
 
+<figure class="diagram">
+<a class="d-light" href="/diagrams/before-you-hire-an-app-developer-light-1600.webp"><img src="/diagrams/before-you-hire-an-app-developer-light-800.webp" srcset="/diagrams/before-you-hire-an-app-developer-light-800.webp 800w, /diagrams/before-you-hire-an-app-developer-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="766" alt="Diagram: accounts the client should create and own in their own name: the Google Play developer account, the Apple Developer Program membership, the domain name, the Firebase or Supabase project, and the payment gateway account. The developer is added as a team member and gets access, not ownership." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/before-you-hire-an-app-developer-dark-1600.webp"><img src="/diagrams/before-you-hire-an-app-developer-dark-800.webp" srcset="/diagrams/before-you-hire-an-app-developer-dark-800.webp 800w, /diagrams/before-you-hire-an-app-developer-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="766" alt="Diagram: accounts the client should create and own in their own name: the Google Play developer account, the Apple Developer Program membership, the domain name, the Firebase or Supabase project, and the payment gateway account. The developer is added as a team member and gets access, not ownership." loading="lazy" decoding="async"></a>
+<figcaption>The accounts are yours. The developer works inside them.</figcaption>
+</figure>
+
 ## 5. The words, images and languages
 
 Logo, app name, short description, screenshots and the text inside the app. If your users read Tamil, Hindi or another language, decide now whether the app should have it from day one. Adding a language later touches every screen, and long words in some languages break layouts that were only tested in English.

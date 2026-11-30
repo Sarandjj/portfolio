@@ -1,0 +1,87 @@
+# Builds and checks the site (portfolio-site/) on every pull request, and deploys it to
+# sarankumar.dev when something is merged into main.
+#
+#   Pull request  -> build, run scripts/check-site.mjs, and (once the Firebase key is set up)
+#                    publish a preview at a temporary address and comment it on the pull request.
+#   Push to main  -> build, check, deploy to the live site, then tell IndexNow which pages changed.
+#
+# Needs one repository secret, FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F (made by `firebase init hosting:github`): a Google service account key that can
+# deploy Firebase Hosting for saran-portfolio-76b1f. Without it, the checks still run and the
+# deploy steps are skipped.
+name: Site
+
+on:
+  pull_request:
+    paths: ['portfolio-site/**', '.github/workflows/site.yml']
+  push:
+    branches: [main]
+    paths: ['portfolio-site/**', '.github/workflows/site.yml']
+  workflow_dispatch: # a "Run workflow" button, to redeploy main by hand
+
+# Never run two deploys of main at once; a newer push waits for the one in progress.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  checks: write # the preview step reports a check
+  pull-requests: write # the preview step comments its address
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio-site
+    env:
+      HAS_FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap's "last changed" dates come from git history
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: portfolio-site/.nvmrc
+          cache: npm
+          cache-dependency-path: portfolio-site/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
+      - name: Check the built site
+        run: node scripts/check-site.mjs
+
+      # ---- pull requests: a preview copy at its own address, kept for 7 days ----
+      - name: Deploy a preview
+        if: github.event_name == 'pull_request' && env.HAS_FIREBASE_KEY == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F }}
+          projectId: saran-portfolio-76b1f
+          entryPoint: portfolio-site
+          expires: 7d
+
+      # ---- main: the live site ----
+      - name: Save the live sitemap (to tell IndexNow only what changed)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.HAS_FIREBASE_KEY == 'true'
+        run: curl -fsS https://sarankumar.dev/sitemap-0.xml -o "$RUNNER_TEMP/live-sitemap.xml" || echo "Could not fetch it; IndexNow will use the last 3 days."
+
+      - name: Deploy to sarankumar.dev
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.HAS_FIREBASE_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F }}
+          projectId: saran-portfolio-76b1f
+          entryPoint: portfolio-site
+          channelId: live
+
+      - name: Tell IndexNow which pages changed
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.HAS_FIREBASE_KEY == 'true'
+        run: node scripts/indexnow.mjs --since "$RUNNER_TEMP/live-sitemap.xml"
+
+      - name: No Firebase key yet
+        if: env.HAS_FIREBASE_KEY != 'true'
+        run: echo "::notice::Checks passed. Deploy steps were skipped because the FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F secret is not set."

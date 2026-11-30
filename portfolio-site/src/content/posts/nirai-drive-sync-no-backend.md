@@ -24,6 +24,12 @@ Every change is written to the local SQLite database first (through Drift), so t
 
 The file is one JSON document with all nine synced tables, a version number and a SHA-256 checksum. The local sync bookkeeping table is never uploaded.
 
+<figure class="diagram">
+<a class="d-light" href="/diagrams/nirai-drive-sync-no-backend-light-1600.webp"><img src="/diagrams/nirai-drive-sync-no-backend-light-800.webp" srcset="/diagrams/nirai-drive-sync-no-backend-light-800.webp 800w, /diagrams/nirai-drive-sync-no-backend-light-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="852" alt="Diagram: phone A and phone B each keep a local SQLite database and sync through one sync.json file (nine tables, a version number and a SHA-256 checksum) in the user's own Google Drive app-data folder. One sync run has five steps: snapshot the local tables, download the file, merge with the pure function mergePayloads, apply the result in one transaction, and upload the merged file." loading="lazy" decoding="async"></a>
+<a class="d-dark" href="/diagrams/nirai-drive-sync-no-backend-dark-1600.webp"><img src="/diagrams/nirai-drive-sync-no-backend-dark-800.webp" srcset="/diagrams/nirai-drive-sync-no-backend-dark-800.webp 800w, /diagrams/nirai-drive-sync-no-backend-dark-1600.webp 1600w" sizes="(max-width: 960px) calc(100vw - 40px), 800px" width="1600" height="852" alt="Diagram: phone A and phone B each keep a local SQLite database and sync through one sync.json file (nine tables, a version number and a SHA-256 checksum) in the user's own Google Drive app-data folder. One sync run has five steps: snapshot the local tables, download the file, merge with the pure function mergePayloads, apply the result in one transaction, and upload the merged file." loading="lazy" decoding="async"></a>
+<figcaption>Each phone writes locally first. Drive only holds one file, and the merge in step 3 is plain Dart with no I/O.</figcaption>
+</figure>
+
 The merge being a **pure function** (two payloads in, one payload out, no I/O) is the decision that made everything else testable. I can run it on two in-memory databases and check that they end up identical, without touching Drive.
 
 ## Merging: field by field, with last write winning ties

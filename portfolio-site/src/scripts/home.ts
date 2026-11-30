@@ -119,7 +119,7 @@ function openApp(btn: HTMLElement) {
   win.classList.add('open');
   phoneScreen.classList.add('app-open');
   $('#home').classList.add('used');
-  win.querySelector<HTMLElement>('.win-page.on .go, .win-page.on h3')?.focus?.({ preventScroll: true });
+  win.querySelector<HTMLElement>('.win-page.on .go, .win-page.on h2')?.focus?.({ preventScroll: true });
 }
 win.setAttribute('inert', '');
 
