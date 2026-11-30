@@ -6,6 +6,8 @@
 //   node scripts/indexnow.mjs --all      every page (only after a big change; do not repeat it daily)
 //   node scripts/indexnow.mjs --dry-run  list what would be sent, send nothing, remember nothing
 //   node scripts/indexnow.mjs --mark-sent  remember the current dates as sent, send nothing
+//   node scripts/indexnow.mjs --since old-sitemap.xml  pages new or re-dated since that sitemap
+//     (used by the GitHub deploy, which saves the live sitemap before deploying and keeps no record)
 // What was sent is kept in .indexnow-sent.json (gitignored), so a redeploy with no changes sends
 // nothing. Engines ask sites to report only real changes and can ignore sites that repeat themselves.
 // With no record yet, it falls back to pages dated in the last 3 days.
@@ -22,6 +24,7 @@ const all = args.includes('--all');
 const dry = args.includes('--dry-run');
 const mark = args.includes('--mark-sent');
 const daysArg = args.includes('--days') ? Number(args[args.indexOf('--days') + 1]) : NaN;
+const sinceFile = args.includes('--since') ? args[args.indexOf('--since') + 1] : null;
 
 let xml;
 try {
@@ -36,12 +39,25 @@ const pages = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/la
 }));
 
 let sent = null;
-try {
-  sent = JSON.parse(readFileSync(STATE, 'utf8'));
-} catch {}
+if (sinceFile) {
+  // the sitemap as it was before this deploy stands in for the record of what was sent
+  sent = {};
+  try {
+    for (const [, loc, lastmod] of readFileSync(sinceFile, 'utf8').matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)) sent[loc] = lastmod ?? '';
+    if (Object.keys(sent).length === 0) throw new Error('empty'); // a failed download must not mean "everything is new"
+  } catch {
+    console.error(`Could not read ${sinceFile}; falling back to the last 3 days.`);
+    sent = null;
+  }
+} else {
+  try {
+    sent = JSON.parse(readFileSync(STATE, 'utf8'));
+  } catch {}
+}
 
 /** Remember every page's current date, so the next run sends only what changes after this. */
 function remember() {
+  if (sinceFile) return; // a CI run keeps no record
   const next = { ...(sent ?? {}) };
   for (const p of pages) next[p.loc] = p.lastmod;
   writeFileSync(STATE, JSON.stringify(next, null, 2) + '\n');

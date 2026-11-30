@@ -12,7 +12,14 @@ cd portfolio-site
 npm install
 npm run dev                         # http://localhost:4321
 npm run build                       # static site in dist/ (Node 22+)
-firebase deploy --only hosting      # run from portfolio-site/, never from the repo root
+npm run check                       # links, titles, alt text, sitemap and size budgets
+```
+
+Deploys happen on GitHub: merging into `main` builds, checks and deploys to sarankumar.dev,
+and every pull request is checked first (see `portfolio-site/README.md`, Deploying).
+
+```bash
+npm run deploy                      # or deploy from your Mac (run from portfolio-site/)
 ```
 
 Writing a new blog post: add `portfolio-site/src/content/posts/<slug>.md`, give it colours in

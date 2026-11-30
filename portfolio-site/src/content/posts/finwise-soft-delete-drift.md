@@ -1,5 +1,6 @@
 ---
 title: "Soft deletes in Drift: SQLite's onDelete does not fire on UPDATE"
+seoTitle: "Soft deletes in Drift: onDelete does not fire on UPDATE"
 description: "Why turning deletes into tombstones for sync silently switches off every foreign-key cascade, and how FinWise rebuilt them by hand across 8 tables."
 date: 2026-10-27
 project: finwise

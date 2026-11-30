@@ -59,6 +59,8 @@ const posts = defineCollection({
     date: z.coerce.date(),
     /** set when the post is meaningfully rewritten (not for typo fixes); shown as "Updated" and used as dateModified */
     updated: z.coerce.date().optional(),
+    /** a shorter <title> for search results, when the headline is over 60 characters */
+    seoTitle: z.string().max(60).optional(),
     /** the project this post comes from (a slug in src/content/projects); leave out for general posts */
     project: z.string().optional(),
     tags: z.array(z.string()).default([]),

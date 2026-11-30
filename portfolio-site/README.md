@@ -16,17 +16,27 @@ npm run preview    # serve dist/ locally (what Firebase will serve)
 node scripts/make-og.mjs   # re-render every share image (public/og/) with headless Chrome
 node scripts/make-og.mjs pages               # only about, contact, projects, services, recruiter
 node scripts/make-og.mjs posts <slug> <slug> # only these blog posts (do this for every new post)
-npm run deploy     # build, deploy to Firebase, then tell IndexNow (Bing and others) which pages changed
+node scripts/make-diagrams.mjs   # re-render the blog diagrams (scripts/diagrams/diagrams.html)
+npm run check      # check dist/: links, titles, descriptions, h1, alt text, JSON-LD, sitemap, size budgets
+npm run deploy     # build, check, deploy to Firebase, then tell IndexNow which pages changed
 npm run indexnow -- --dry-run   # list the pages IndexNow would be told about, send nothing
 ```
 
-Deploy (not done yet, needs Saran's go-ahead):
+Use Node 24 (`nvm use` reads `.nvmrc`). Run everything from `portfolio-site/`, not the repo root.
 
-```bash
-npm run build
-firebase hosting:channel:deploy phase1 --expires 7d   # private preview URL first
-firebase deploy --only hosting                         # production, only after approval
-```
+## Deploying
+
+The usual way is GitHub (`.github/workflows/site.yml` at the repo root):
+
+- **Pull request:** builds the site and runs `npm run check`. Once the Firebase key is set up, it
+  also publishes a preview at a temporary address (kept 7 days) and comments the link.
+- **Merge into `main`:** builds, checks, deploys to sarankumar.dev, then tells IndexNow only the
+  pages whose sitemap date changed compared with the live site.
+
+The workflow needs the repository secret `FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F`, made once
+with `firebase init hosting:github`. Without it, the checks still run and nothing is deployed.
+
+`npm run deploy` from your Mac still works for a quick deploy without GitHub.
 
 ## Where things live
 

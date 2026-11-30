@@ -57,7 +57,8 @@ const jsonLd = [
   },
 ];
 // Google shows about 60 characters of a title; drop the name suffix when it would push past that
-const pageTitle = p.title.length + SITE.name.length + 3 <= 60 ? `${p.title} | ${SITE.name}` : p.title;
+const headline = p.seoTitle ?? p.title;
+const pageTitle = headline.length + SITE.name.length + 3 <= 60 ? `${headline} | ${SITE.name}` : headline;
 const share = {
   x: `https://x.com/intent/post?${new URLSearchParams({ text: p.title, url })}`,
   linkedin: `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url })}`,

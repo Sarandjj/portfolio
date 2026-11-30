@@ -27,6 +27,8 @@ const screenShots = await shots(p.screens);
 const toc = headings.filter((h) => h.depth === 2);
 // Show the phone frames only when there are real screenshots. Placeholders look unfinished.
 const url = `${SITE.url}/projects/${entry.id}`;
+// keep the title within 60 characters so search results show all of it
+const pageTitle = [`${p.name}: ${p.kind} | ${SITE.name}`, `${p.name}: ${p.kind}`].find((t) => t.length <= 60) ?? p.name;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -51,7 +53,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={`${p.name}: ${p.kind} | ${SITE.name}`} description={p.description ?? p.summary} image={`/og/projects/${entry.id}.png`} jsonLd={jsonLd}>
+<Base title={pageTitle} description={p.description ?? p.summary} image={`/og/projects/${entry.id}.png`} jsonLd={jsonLd}>
   <div class="page" style={`--c1:${p.c1};--c2:${p.c2}`}>
     <div class="wrap">
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects' }, { label: p.name }]} />
