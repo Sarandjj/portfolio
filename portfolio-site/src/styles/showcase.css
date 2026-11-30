@@ -34,13 +34,6 @@
 .kick::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .kick .ta-label { order: 3; text-transform: none; letter-spacing: 0; color: var(--zari); font-size: 13px; }
 
-/* ---------- glossy icon tile used everywhere (app icons, step icons, offers) ---------- */
-.ic-tile { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
-  background: linear-gradient(135deg, var(--t1, var(--accent)), var(--t2, var(--zari))); box-shadow: 0 12px 22px -12px var(--t1, var(--accent)), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
-  transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
-.ic-tile .appicon { width: 60%; height: 60%; }
-.ic-tile.sm { width: 40px; height: 40px; border-radius: 12px; }
-.ic-tile.lg { width: 64px; height: 64px; border-radius: 19px; }
 
 /* ---------- process: cards under a line that fills as you scroll; each lights when the line reaches it ---------- */
 .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 40px; }
@@ -94,26 +87,6 @@
 }
 @media (max-width: 560px) { .chapters { grid-template-columns: 1fr; } .chapters .ch { font-size: 42px; } }
 
-/* ---------- "keep exploring" cards ---------- */
-.explore { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.xcard { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 18px; align-items: center;
-  padding: 22px 24px; border-radius: 24px; border: 1px solid var(--line); background: var(--card);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 14px 34px -26px rgba(40, 30, 10, 0.35);
-  transition: transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1), border-color 0.3s, box-shadow 0.35s, opacity 0.9s; }
-.xcard::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.4s;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--x1) 14%, transparent), transparent 60%); }
-.xcard .x-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 17px;
-  background: linear-gradient(135deg, var(--x1), var(--x2)); box-shadow: 0 12px 22px -12px var(--x1); transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
-.xcard .x-icon .appicon { width: 58%; height: 58%; }
-.xcard small { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: color-mix(in srgb, var(--x1) 75%, var(--ink)); }
-.xcard b { grid-column: 2; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
-.xcard .x-go { grid-column: 3; grid-row: 1 / span 2; font-size: 22px; transition: transform 0.3s; }
-.xcard { isolation: isolate; }
-.xcard:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--x1) 45%, var(--line)); box-shadow: 0 24px 40px -28px var(--x1); }
-.xcard:hover::before { opacity: 1; }
-.xcard:hover .x-icon { transform: rotate(-8deg) scale(1.06); }
-.xcard:hover .x-go { transform: translateX(5px); }
-@media (max-width: 760px) { .explore { grid-template-columns: 1fr; } }
 
 /* ---------- how an app is wired: two lanes of nodes, with data moving along the links ---------- */
 .wire { display: grid; gap: 18px; margin-top: 36px; }

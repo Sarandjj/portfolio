@@ -35,3 +35,8 @@ cv/*-with-phone.pdf
 
 # What IndexNow was last told (scripts/indexnow.mjs)
 .indexnow-sent.json
+
+# Firebase agent skills (firebase init installs them; instructions for AI coding tools, not the site)
+.agents/
+.claude/skills/
+skills-lock.json

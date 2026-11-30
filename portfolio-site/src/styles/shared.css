@@ -1,0 +1,68 @@
+/* Styles the home page shares with the other pages. Everything here loads on every page;
+   pages.css and showcase.css load on every page except the home page (layouts/Page.astro). */
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- projects index ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 36px 0 0; }
+.filters button { font-family: var(--mono); font-size: 12.5px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); }
+.filters button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 28px; }
+.pcard { display: flex; flex-direction: column; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 26px; transition: transform 0.3s, border-color 0.3s; }
+.pcard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.pcard[hidden] { display: none; }
+.pcard-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pcard-icon { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; font-size: 26px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); }
+.pcard h2 { font-size: 30px; letter-spacing: -0.03em; line-height: 1.1; }
+.pcard h2 em { display: block; font-size: 0.7em; color: var(--muted); letter-spacing: 0; }
+.pcard p { color: var(--muted); }
+.pcard .more { margin-top: auto; font-weight: 500; }
+.pcard:hover .more { color: var(--accent-text); }
+@media (max-width: 760px) { .pgrid { grid-template-columns: 1fr; } }
+
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
+.box h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.box ul { list-style: none; padding: 0; }
+.box li { padding: 7px 0 7px 22px; position: relative; font-size: 14.5px; line-height: 1.45; }
+.box li::before { content: '✓'; position: absolute; left: 0; color: #1a9d5b; font-weight: 700; }
+
+/* ---------- analytics consent ---------- */
+.consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: 0 24px 50px -24px rgba(20, 20, 18, 0.5); }
+.consent[hidden] { display: none; }
+.consent p { margin: 0; font-size: 14.5px; color: var(--muted); }
+.consent .consent-title { font-weight: 600; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; }
+.consent a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+.consent-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 700px) { .consent { right: auto; } }
+
+/* ---------- glossy icon tile used everywhere (app icons, step icons, offers) ---------- */
+.ic-tile { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--t1, var(--accent)), var(--t2, var(--zari))); box-shadow: 0 12px 22px -12px var(--t1, var(--accent)), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.ic-tile .appicon { width: 60%; height: 60%; }
+.ic-tile.sm { width: 40px; height: 40px; border-radius: 12px; }
+.ic-tile.lg { width: 64px; height: 64px; border-radius: 19px; }
+
+/* ---------- "keep exploring" cards ---------- */
+.explore { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.xcard { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 18px; align-items: center;
+  padding: 22px 24px; border-radius: 24px; border: 1px solid var(--line); background: var(--card);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 14px 34px -26px rgba(40, 30, 10, 0.35);
+  transition: transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1), border-color 0.3s, box-shadow 0.35s, opacity 0.9s; }
+.xcard::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.4s;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--x1) 14%, transparent), transparent 60%); }
+.xcard .x-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 17px;
+  background: linear-gradient(135deg, var(--x1), var(--x2)); box-shadow: 0 12px 22px -12px var(--x1); transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.xcard .x-icon .appicon { width: 58%; height: 58%; }
+.xcard small { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: color-mix(in srgb, var(--x1) 75%, var(--ink)); }
+.xcard b { grid-column: 2; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.xcard .x-go { grid-column: 3; grid-row: 1 / span 2; font-size: 22px; transition: transform 0.3s; }
+.xcard { isolation: isolate; }
+.xcard:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--x1) 45%, var(--line)); box-shadow: 0 24px 40px -28px var(--x1); }
+.xcard:hover::before { opacity: 1; }
+.xcard:hover .x-icon { transform: rotate(-8deg) scale(1.06); }
+.xcard:hover .x-go { transform: translateX(5px); }
+@media (max-width: 760px) { .explore { grid-template-columns: 1fr; } }
+:root[data-theme='dark'] .xcard { box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .xcard { box-shadow: none; } }

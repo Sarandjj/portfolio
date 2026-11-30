@@ -11,7 +11,7 @@ Build with **Node 22 or newer** (Astro refuses older versions).
 ```bash
 npm install
 npm run dev        # http://localhost:4321
-npm run build      # static site into dist/
+npm run build      # static site into dist/, then scripts/csp.mjs adds each page's Content-Security-Policy
 npm run preview    # serve dist/ locally (what Firebase will serve)
 node scripts/make-og.mjs   # re-render every share image (public/og/) with headless Chrome
 node scripts/make-og.mjs pages               # only about, contact, projects, services, recruiter

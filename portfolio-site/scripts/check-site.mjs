@@ -2,9 +2,11 @@
 //   node scripts/check-site.mjs
 // Fails (exit 1) on: broken internal links or images, a missing or too-long title or description,
 // a missing canonical link, not exactly one h1, an image without alt text or size, JSON-LD that
-// does not parse, a sitemap URL with no page, or a page or the CSS growing past its budget.
+// does not parse, a missing Content-Security-Policy or an inline script it would block, a sitemap
+// URL with no page, or a page's HTML or CSS growing past its budget.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve, dirname } from 'node:path';
+import { inlineScripts, sha } from './csp.mjs';
 
 const dist = resolve(import.meta.dirname, '../dist');
 if (!existsSync(dist)) {
@@ -12,7 +14,7 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 
-const BUDGET = { html: 250_000, css: 200_000 }; // bytes before compression
+const BUDGET = { html: 250_000, css: 110_000 }; // bytes before compression; css is per page (all its stylesheets)
 const TITLE_MAX = 60;
 const DESC_MAX = 160;
 
@@ -38,13 +40,20 @@ function exists(path) {
 }
 
 const pages = files.filter((f) => f.endsWith('.html'));
+let maxCss = 0;
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const is404 = file.endsWith('404.html');
   const pageDir = '/' + relative(dist, dirname(file));
 
-  // size budget
+  // size budgets
   if (html.length > BUDGET.html) fail(file, `HTML is ${html.length} bytes, budget ${BUDGET.html}`);
+  const pageCss = [...html.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)]
+    .map((m) => join(dist, m[1]))
+    .filter((f) => existsSync(f))
+    .reduce((n, f) => n + statSync(f).size, 0);
+  if (pageCss > BUDGET.css) fail(file, `loads ${pageCss} bytes of CSS, budget ${BUDGET.css}`);
+  maxCss = Math.max(maxCss, pageCss);
 
   // head
   const titles = [...html.matchAll(/<title>([^<]*)<\/title>/g)].map((m) => decode(m[1]));
@@ -54,6 +63,14 @@ for (const file of pages) {
   if (!desc) fail(file, 'no meta description');
   else if (decode(desc[1]).length > DESC_MAX) fail(file, `description is ${decode(desc[1]).length} characters (max ${DESC_MAX})`);
   if (!is404 && !/<link rel="canonical" href="https:\/\/sarankumar\.dev[^"]*"/.test(html)) fail(file, 'no canonical link');
+
+  // Content-Security-Policy (scripts/csp.mjs): present, first in <head>, and allowing every inline script
+  const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
+  if (!csp) fail(file, 'no Content-Security-Policy (run npm run build, which adds it)');
+  else {
+    if (html.indexOf(csp[0]) > html.indexOf('<script')) fail(file, 'the Content-Security-Policy comes after a script');
+    for (const code of inlineScripts(html)) if (!csp[1].includes(sha(code))) fail(file, `inline script not allowed by the policy: ${code.trim().slice(0, 60)}`);
+  }
 
   // body (the h1 count ignores data-ta, which only holds the Tamil text)
   const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
@@ -81,9 +98,6 @@ for (const file of pages) {
   }
 }
 
-// CSS budget (all stylesheets together)
-const css = files.filter((f) => f.endsWith('.css')).reduce((n, f) => n + statSync(f).size, 0);
-if (css > BUDGET.css) errors.push(`CSS is ${css} bytes in total, budget ${BUDGET.css}`);
 
 // every sitemap URL is a real page
 const sitemap = existsSync(join(dist, 'sitemap-0.xml')) ? readFileSync(join(dist, 'sitemap-0.xml'), 'utf8') : '';
@@ -95,4 +109,4 @@ if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  ${errors.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`✓ ${pages.length} pages, ${locs.length} sitemap URLs, ${Math.round(css / 1000)} KB of CSS: all checks passed.`);
+console.log(`✓ ${pages.length} pages, ${locs.length} sitemap URLs, at most ${Math.round(maxCss / 1000)} KB of CSS per page: all checks passed.`);
