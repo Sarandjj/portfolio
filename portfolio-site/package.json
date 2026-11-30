@@ -7,10 +7,13 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/csp.mjs",
+    "build": "astro build && node scripts/postbuild.mjs && node scripts/csp.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "node scripts/check-site.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "check:lighthouse": "node scripts/check-lighthouse.mjs",
+    "check:links": "node scripts/check-external.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "deploy": "npm run build && node scripts/check-site.mjs && firebase deploy --only hosting && node scripts/indexnow.mjs"
   },
@@ -24,6 +27,9 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.1",
     "yaml": "^2.9.1"
   }
 }

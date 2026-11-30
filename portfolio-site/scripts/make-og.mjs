@@ -3,7 +3,7 @@
 //   public/og/projects/<slug>.png  from scripts/og/project.html + each project's frontmatter
 //   public/og/blog/<slug>.png      from scripts/og/post.html + each post's frontmatter (blog.png for the index)
 //   public/og/<page>.png           from scripts/og/post.html, for about, contact, projects, services, recruiter
-// `node scripts/make-og.mjs pages` renders only the page images; `... posts <slug> <slug>` only those posts.
+// `node scripts/make-og.mjs pages` renders only the page images (incl. each service and Tamil Nadu); `... posts <slug> <slug>` only those posts.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -34,8 +34,18 @@ const PAGES = [
   ['contact', 'Contact', "Got an idea? Let's talk.", 'Start a project', '✉️', '#ff3d7a', '#ff6a3d'],
   ['recruiter', 'Recruiter view', 'Sarankumar G on one page', 'Flutter and full-stack developer', '📄', '#3d6aff', '#7a4dff'],
 ];
+// Service pages: name, headline and colours read from src/data/services.ts (the English entries).
+const SERVICE_EMOJI = { 'flutter-app-development': '📱', 'web-development': '🌐', 'backend-development': '🗄️', 'flutter-app-rescue': '🛠️' };
+function servicePages() {
+  const src = readFileSync(join(root, 'src/data/services.ts'), 'utf8');
+  return [...src.matchAll(/slug: '([\w-]+)',\s*name: '([^']+)',[\s\S]*?c1: '(#\w+)',\s*c2: '(#\w+)',[\s\S]*?h1: '([^']+)',\s*h1em: '([^']+)'/g)].map(
+    ([, slug, name, c1, c2, h1, h1em]) => [`services/${slug}`, name, `${h1} ${h1em}`, 'Services', SERVICE_EMOJI[slug] ?? '🛠️', c1, c2],
+  );
+}
 function pageShots() {
-  for (const [slug, tag, title, project, emoji, c1, c2] of PAGES) {
+  mkdirSync(join(root, 'public/og/services'), { recursive: true });
+  const local = ['flutter-developer-tamil-nadu', 'Tamil Nadu', 'Flutter & web developer in Tamil Nadu', 'Kovilpatti · clients anywhere', '🌴', '#d4501e', '#c08a2b'];
+  for (const [slug, tag, title, project, emoji, c1, c2] of [...PAGES, ...servicePages(), local]) {
     shot('post.html', { tag: `${tag} · Sarankumar G`, title, project, emoji, c1, c2 }, join(root, 'public/og', `${slug}.png`));
   }
 }

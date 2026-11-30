@@ -390,7 +390,7 @@ h1 { font-size: clamp(38px, 6.4vw, 88px); }
 .inline { color: var(--ink); border-bottom: 1px solid var(--accent); }
 .side { display: grid; gap: 14px; }
 .now, .pearl { padding: 20px 22px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
-.now .mono { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green); display: inline-flex; align-items: center; gap: 7px; }
+.now .mono { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green-text); display: inline-flex; align-items: center; gap: 7px; }
 .now .mono::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
 .now p { margin-top: 6px; font-size: 15.5px; }
 .pearl { display: flex; gap: 16px; align-items: flex-start; }
@@ -585,7 +585,7 @@ h1 em { padding-right: 0; }
 [lang='ta'] { font-family: 'Noto Serif Tamil', 'Tamil Sangam MN', 'Latha', 'Noto Sans Tamil', serif; font-style: normal; }
 
 /* section labels: English on the left, Tamil numeral and word on the right, in zari gold */
-.label .ta-label { order: 2; font-family: 'Noto Serif Tamil', 'Tamil Sangam MN', 'Latha', serif; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--zari); }
+.label .ta-label { order: 2; font-family: 'Noto Serif Tamil', 'Tamil Sangam MN', 'Latha', serif; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--zari-text); }
 .label::after { order: 1; }
 
 

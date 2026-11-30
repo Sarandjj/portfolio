@@ -274,9 +274,9 @@ body::after {
 @media (prefers-reduced-motion: reduce) { .appicon .scan { animation: none; } }
 
 /* ---------- Tamil Nadu tokens and the temple border (used on several pages) ---------- */
-:root { --zari: #a8781c; --kumkum: #b4232c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --zari: #d9b45a; --kumkum: #e0525a; } }
-:root[data-theme='dark'] { --zari: #d9b45a; --kumkum: #e0525a; }
+:root { --zari: #a8781c; --kumkum: #b4232c; --zari-text: #87601a; --green-text: #137a48; } /* *-text: the same hue, dark enough for small text (4.5:1) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --zari: #d9b45a; --kumkum: #e0525a; --zari-text: #d9b45a; --green-text: var(--green); } }
+:root[data-theme='dark'] { --zari: #d9b45a; --kumkum: #e0525a; --zari-text: #d9b45a; --green-text: var(--green); }
 /* Kanchipuram temple border */
 .temple-border { color: var(--zari); padding: 0 24px; max-width: 1200px; margin: 0 auto; opacity: 0.85; }
 .temple-border svg { display: block; }
@@ -328,7 +328,7 @@ body::after {
 .menu-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
 .menu-foot .btn { justify-content: center; text-align: center; }
 .menu-note { text-align: center; font-size: 12px; color: var(--muted); }
-.menu-note [lang='ta'] { color: var(--zari); }
+.menu-note [lang='ta'] { color: var(--zari-text); }
 @media (prefers-reduced-motion: reduce) { .menu[open], .menu li { animation: none; } }
 
 /* decorative loops pause while scrolled out of view (ui.ts toggles .is-off), to save battery on phones */

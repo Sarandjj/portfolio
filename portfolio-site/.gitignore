@@ -40,3 +40,6 @@ cv/*-with-phone.pdf
 .agents/
 .claude/skills/
 skills-lock.json
+
+# Lighthouse CI reports (scripts/check-lighthouse.mjs)
+.lighthouseci/

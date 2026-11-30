@@ -174,6 +174,10 @@
 }
 .prose pre { background: var(--paper2); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; overflow-x: auto; margin: 0 0 18px; max-width: 100%; }
 .prose pre code { background: none; padding: 0; font-size: 13.5px; line-height: 1.6; }
+.prose .contains-task-list { list-style: none; padding-left: 0; }
+.prose .task-list-item label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.prose .task-list-item input { flex: none; width: 18px; height: 18px; margin-top: 4px; accent-color: var(--accent); cursor: pointer; }
+.prose .task-list-item input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
 .prose ol { padding-left: 22px; margin: 0 0 14px; max-width: 66ch; }
 .prose h3 { font-size: 21px; letter-spacing: -0.02em; margin: 32px 0 10px; }
 .prose table { border-collapse: collapse; margin: 0 0 18px; font-size: 15px; display: block; overflow-x: auto; }
