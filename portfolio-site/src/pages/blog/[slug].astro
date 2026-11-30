@@ -1,6 +1,6 @@
 ---
 import { render, getEntry } from 'astro:content';
-import Base from '../../layouts/Base.astro';
+import Base from '../../layouts/Page.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import { getPosts, readingMinutes, relatedPosts, topicHref } from '../../lib/posts';
 import { SITE, PERSON_REF } from '../../data/site';
@@ -26,6 +26,14 @@ const fmtTa = (d: Date) => d.toLocaleDateString('ta-IN', { year: 'numeric', mont
 const shortTa = (d: Date) => d.toLocaleDateString('ta-IN', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const short = (d: Date) => d.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const minutes = readingMinutes(entry.body);
+// The post's diagram (scripts/make-diagrams.mjs), if it has one: offered to search engines as a
+// second image next to the share card, with its alt text as the caption.
+const fig = (entry.body ?? '').match(/<img src="\/diagrams\/[^"]+-light-800\.webp"[^>]*height="(\d+)" alt="([^"]+)"/);
+const images = [
+  { '@type': 'ImageObject', url: `${SITE.url}/og/blog/${entry.id}.png`, width: 1200, height: 630 },
+  ...(fig ? [{ '@type': 'ImageObject', url: `${SITE.url}/diagrams/${entry.id}-light-1600.webp`, width: 1600, height: Number(fig[1]), caption: fig[2] }] : []),
+];
+const words = (entry.body ?? '').replace(/<figure[\s\S]*?<\/figure>/g, '').split(/\s+/).filter(Boolean).length;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -36,9 +44,9 @@ const jsonLd = [
     dateModified: (p.updated ?? p.date).toISOString(),
     mainEntityOfPage: url,
     url,
-    image: `${SITE.url}/og/blog/${entry.id}.png`,
+    image: images,
     keywords: p.tags.join(', '),
-    wordCount: (entry.body ?? '').split(/\s+/).filter(Boolean).length,
+    wordCount: words,
     timeRequired: `PT${minutes}M`,
     inLanguage: 'en',
     author: PERSON_REF,

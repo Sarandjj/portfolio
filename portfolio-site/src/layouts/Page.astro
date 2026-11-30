@@ -1,0 +1,13 @@
+---
+// Every page except the home page uses this layout: Base plus the inner-page styles.
+// The home page uses Base directly, so it does not download pages.css and showcase.css.
+// Base is imported first so its stylesheets stay first in the cascade.
+import Base from './Base.astro';
+import '../styles/pages.css';
+import '../styles/showcase.css';
+
+type Props = Parameters<typeof Base>[0];
+const props = Astro.props as Props;
+---
+
+<Base {...props}><slot /></Base>

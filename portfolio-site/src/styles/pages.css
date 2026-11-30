@@ -16,26 +16,9 @@
 .page-title em { color: var(--accent-text); letter-spacing: -0.02em; font-size: 1.06em; }
 .page-lede { font-size: 20px; color: var(--muted); max-width: 640px; }
 .meta-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 22px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
 .page-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 
-/* ---------- projects index ---------- */
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 36px 0 0; }
-.filters button { font-family: var(--mono); font-size: 12.5px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); }
-.filters button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.pgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 28px; }
-.pcard { display: flex; flex-direction: column; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 26px; transition: transform 0.3s, border-color 0.3s; }
-.pcard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
-.pcard[hidden] { display: none; }
-.pcard-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.pcard-icon { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; font-size: 26px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); }
-.pcard h2 { font-size: 30px; letter-spacing: -0.03em; line-height: 1.1; }
-.pcard h2 em { display: block; font-size: 0.7em; color: var(--muted); letter-spacing: 0; }
-.pcard p { color: var(--muted); }
-.pcard .more { margin-top: auto; font-weight: 500; }
-.pcard:hover .more { color: var(--accent-text); }
-@media (max-width: 760px) { .pgrid { grid-template-columns: 1fr; } }
 
 /* ---------- case study ---------- */
 .cs-hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
@@ -56,11 +39,6 @@
 .prose strong { font-weight: 600; color: var(--ink); }
 .prose code { font-family: var(--mono); font-size: 0.88em; background: var(--paper2); padding: 1px 6px; border-radius: 6px; }
 .aside { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 16px; }
-.box { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
-.box h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-.box ul { list-style: none; padding: 0; }
-.box li { padding: 7px 0 7px 22px; position: relative; font-size: 14.5px; line-height: 1.45; }
-.box li::before { content: '✓'; position: absolute; left: 0; color: #1a9d5b; font-weight: 700; }
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
 .nums b { display: block; font-size: 26px; letter-spacing: -0.03em; line-height: 1.1; }
 .nums span { font-size: 12.5px; color: var(--muted); }
@@ -225,15 +203,6 @@
 .prose details table { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .prose summary::after { transition: none; } }
 
-/* ---------- analytics consent ---------- */
-.consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: 0 24px 50px -24px rgba(20, 20, 18, 0.5); }
-.consent[hidden] { display: none; }
-.consent p { margin: 0; font-size: 14.5px; color: var(--muted); }
-.consent .consent-title { font-weight: 600; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; }
-.consent a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
-.consent-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 700px) { .consent { right: auto; } }
 
 /* ---------- recruiter view ---------- */
 .rv-kicker { margin-top: 22px; color: var(--accent-text); font-size: 12.5px; }
