@@ -11,11 +11,11 @@ import Malligai from '../components/festival/Malligai.astro';
 import '../styles/home.css';
 import { SITE, STATUS_LABEL, PERSON, PERSON_REF } from '../data/site';
 import { getPosts, readingMinutes } from '../lib/posts';
-import { getProjects } from '../lib/projects';
+import { getProjects, isClient } from '../lib/projects';
 import { shots } from '../lib/shots';
 const PROJECTS = (await getProjects()).map((p) => ({ slug: p.id, ...p.data }));
-const LIVE = PROJECTS.filter((p) => p.links.length > 0);
-const OWN = PROJECTS.filter((p) => p.links.length === 0);
+const LIVE = PROJECTS.filter(isClient);
+const OWN = PROJECTS.filter((p) => !isClient(p));
 const FEATURED = OWN.find((p) => p.screens.length > 0);
 const FEATURED_SHOTS = FEATURED ? await shots(FEATURED.screens) : [];
 const REST = OWN.filter((p) => p !== FEATURED);
@@ -95,7 +95,7 @@ const jsonLd = [
     </div>
     <div class="wrap">
       <ul class="proofbar" aria-label="In numbers">
-        <li><b data-count="2">2</b> <span data-ta="இரண்டு ஸ்டோர்களிலும் உள்ள வாடிக்கையாளர் செயலிகள்">client apps live on both stores</span></li>
+        <li><b data-count="2">2</b> <span data-ta="இரண்டு ஸ்டோர்களிலும் வெளியிட்ட வாடிக்கையாளர் செயலிகள்">client apps shipped to both stores</span></li>
         <li><b data-count="447">447</b> <span data-ta="NallHub-இல் தானியங்கி சோதனைகள்">tests in NallHub</span></li>
         <li><b data-count="0">0</b> <span data-ta="Nirai-க்குப் பின்னால் சர்வர்கள்">servers behind Nirai</span></li>
         <li><b data-count="100">100</b> <span data-ta="Lighthouse அணுகல்தன்மை மதிப்பெண்">Lighthouse accessibility score</span></li>
@@ -109,8 +109,8 @@ const jsonLd = [
     <div class="wrap">
       <div class="label reveal">01 / Selected work<span class="ta-label" lang="ta">௧ · படைப்புகள்</span></div>
       <h2 class="reveal" data-ta="நான் &lt;em&gt;வெளியிட்டவையும் உருவாக்கியவையும்.&lt;/em&gt;">Things I've <em>shipped and built.</em></h2>
-      <p class="lede reveal" data-ta="Play Store, App Store இரண்டிலும் உள்ள இரண்டு வாடிக்கையாளர் செயலிகள், என் சொந்த ஐந்து செயலிகள். ஒவ்வொன்றுக்கும் ஒரு சிறு case study: பிரச்சினை, உருவாக்கம், கடினமான பகுதி, இப்போதைய நிலை.">
-        Two client apps live on the Play Store and App Store, and five of my own. Each one has a short case study: the problem, the build, the hard part, and where it stands.
+      <p class="lede reveal" data-ta="Play Store, App Store இரண்டிலும் வெளியிட்ட இரண்டு வாடிக்கையாளர் செயலிகள், என் சொந்த ஐந்து செயலிகள். ஒவ்வொன்றுக்கும் ஒரு சிறு case study: பிரச்சினை, உருவாக்கம், கடினமான பகுதி, இப்போதைய நிலை.">
+        Two client apps shipped to the Play Store and App Store, and five of my own. Each one has a short case study: the problem, the build, the hard part, and where it stands.
       </p>
 
       <div class="filters reveal" role="group" aria-label="Filter projects">
@@ -122,7 +122,7 @@ const jsonLd = [
         <span class="seen-count" id="seenCount" hidden></span>
       </div>
 
-      <h3 class="group reveal" data-group data-ta="ஸ்டோர்களில் வெளியான &lt;span&gt;வாடிக்கையாளர் திட்டங்கள்&lt;/span&gt;">Live on the stores <span>client projects</span></h3>
+      <h3 class="group reveal" data-group data-ta="வாடிக்கையாளர்களுக்காக வெளியிட்டவை &lt;span&gt;வாடிக்கையாளர் திட்டங்கள்&lt;/span&gt;">Shipped to the stores <span>client projects</span></h3>
       <div class="cards" data-cards>
         {
           LIVE.map((p) => (

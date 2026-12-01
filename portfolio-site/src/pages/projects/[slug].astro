@@ -75,7 +75,9 @@ const jsonLd = [
             {
               p.links.length > 0
                 ? p.links.map((l, i) => <a class={`btn ${i === 0 ? 'solid' : 'ghost'}`} href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)
-                : <a class="btn solid" href={`/contact?topic=${entry.id}`}>Get notified when it ships</a>
+                : p.status === 'shipped'
+                  ? <a class="btn solid" href="/contact?need=app">Build an app like this</a>
+                  : <a class="btn solid" href={`/contact?topic=${entry.id}`}>Get notified when it ships</a>
             }
             <a class="btn ghost" href="/projects">All projects</a>
           </div>

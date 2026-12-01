@@ -1,10 +1,10 @@
 ---
 name: Sports Booking App
 kind: court booking and matches
-description: A sports app for booking courts, joining matches and managing player profiles, live on Google Play and the App Store. Built in Flutter with Firebase.
-summary: A sports app for booking courts, joining matches and managing player profiles, live on Google Play and the App Store. I built the Flutter app and its Firebase, push-notification and payment integrations.
+description: A sports app for booking courts, joining matches and managing player profiles, released on Google Play and the App Store. Built in Flutter with Firebase.
+summary: A sports app for booking courts, joining matches and managing player profiles, released on Google Play and the App Store. I built the Flutter app and its Firebase, push-notification and payment integrations.
 role: Mobile application developer, responsible for the Flutter app across its development lifecycle
-status: live
+status: shipped
 platforms: Android + iOS
 stack: [Flutter, Riverpod, Firebase, Razorpay]
 works:
@@ -17,11 +17,11 @@ emoji: "🏟️"
 c1: "#0891b2"
 c2: "#2563eb"
 order: 1
-proof: { value: "2 stores", label: "live on Play and App Store" }
+proof: { value: "2 stores", label: "shipped to Play and App Store" }
 tags: [mobile, backend]
-links:
-  - { label: "Google Play", url: "https://play.google.com/store/apps/details?id=com.raq.sportz" }
-  - { label: "App Store", url: "https://apps.apple.com/us/app/rak-sports/id6670380960" }
+# The store listings (Google Play com.raq.sportz, App Store id6670380960) were gone by November 2026,
+# so there are no store buttons. If the app comes back, add the links and set status: live again.
+links: []
 todo:
   - "Real screenshots (4 or 5): home, a booking or match screen, a feature you built, profile, a notification. Remove personal data first"
   - Permission to show screenshots from the client's app
@@ -32,7 +32,7 @@ todo:
 
 ## What it is
 
-This is a sports app on Google Play and the Apple App Store, built for a client. Players use it to book courts, join matches and manage their player profile.
+This is a sports app I built for a client and released on Google Play and the Apple App Store. The store listings are no longer available. Players use it to book courts, join matches and manage their player profile.
 
 
 ## My role
@@ -65,4 +65,4 @@ Mistakes I tried to avoid on mobile: too many features at once, complicated navi
 
 ## Why it is here
 
-This is a shipped product, not a demo: it is on both public stores, and the work covers the app, its payments, notifications and backend connections, not only screens.
+This was a shipped product, not a demo: it went through review and release on both public stores, and the work covers the app, its payments, notifications and backend connections, not only screens.

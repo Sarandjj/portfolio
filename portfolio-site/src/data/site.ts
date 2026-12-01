@@ -62,10 +62,12 @@ export const NAV_TA: Record<string, string> = { '/projects': 'படைப்ப
 /** Contact form endpoint (Formspree). Same endpoint the old site used. */
 export const FORM_ENDPOINT = 'https://formspree.io/f/xgvzozra';
 
-export type Status = 'live' | 'beta' | 'progress';
+/** shipped: released to the stores for a client, no longer listed there. */
+export type Status = 'live' | 'shipped' | 'beta' | 'progress';
 
 export const STATUS_LABEL: Record<Status, string> = {
   live: 'Live',
+  shipped: 'Shipped',
   beta: 'Beta',
   progress: 'In progress',
 };
@@ -73,6 +75,7 @@ export const STATUS_LABEL: Record<Status, string> = {
 /** Tamil status labels. "Live" is வெளியானது (released), not நேரலை, which means a live broadcast. */
 export const STATUS_LABEL_TA: Record<Status, string> = {
   live: 'வெளியானது',
+  shipped: 'முன்பு வெளியானது',
   beta: 'பீட்டா',
   progress: 'உருவாக்கத்தில்',
 };

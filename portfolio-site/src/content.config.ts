@@ -12,7 +12,8 @@ const projects = defineCollection({
     description: z.string().optional(),
     /** what Saran did on it, shown under the title. Used for client work. */
     role: z.string().optional(),
-    status: z.enum(['live', 'beta', 'progress']),
+    // shipped = was released to the stores for a client, but is no longer listed there
+    status: z.enum(['live', 'shipped', 'beta', 'progress']),
     platforms: z.string(),
     stack: z.array(z.string()),
     /** only things that exist in the repo today */

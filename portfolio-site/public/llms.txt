@@ -26,7 +26,7 @@ Full text of every page: https://sarankumar.dev/llms-full.txt
   - [Web development](https://sarankumar.dev/services/web-development): websites and web apps in React, Next.js, Astro and Flutter web, built so search engines can read them.
 - [Flutter and web developer in Tamil Nadu](https://sarankumar.dev/flutter-developer-tamil-nadu): based in Kovilpatti, Tamil Nadu (IST); apps in English and Tamil; works with clients across India and abroad.
 - [About](https://sarankumar.dev/about): background, how he builds, and his stack.
-- [Projects](https://sarankumar.dev/projects): case studies of seven apps: two live client apps and five of his own.
+- [Projects](https://sarankumar.dev/projects): case studies of seven apps: two client apps shipped to both stores and five of his own.
 - [Recruiter view](https://sarankumar.dev/recruiter): experience, skills and apps on one page.
 - [Blog](https://sarankumar.dev/blog): engineering notes from building the apps below.
 - [Contact](https://sarankumar.dev/contact): a form and the email address; replies come with next steps.
@@ -43,7 +43,7 @@ Full text of every page: https://sarankumar.dev/llms-full.txt
 
 ## Projects (case studies)
 
-- [Sports Booking App](https://sarankumar.dev/projects/sports-booking-app): sports app for booking courts, joining matches and managing player profiles, live on Google Play and the App Store. Flutter, Riverpod, Firebase, Razorpay. Sarankumar developed the Flutter app and its Firebase, push-notification and payment integrations.
+- [Sports Booking App](https://sarankumar.dev/projects/sports-booking-app): sports app for booking courts, joining matches and managing player profiles, released on Google Play and the App Store (the listings are no longer available). Flutter, Riverpod, Firebase, Razorpay. Sarankumar developed the Flutter app and its Firebase, push-notification and payment integrations.
 - [Weather Monitoring App](https://sarankumar.dev/projects/weather-monitoring-app): weather and environmental monitoring app associated with a government environmental authority, live on both stores. Flutter, GetX, Firebase, Google Maps. Sarankumar worked on specific Flutter features: data dashboards, station maps and push alerts.
 
 - [FinWise](https://sarankumar.dev/projects/finwise): offline-first personal finance tracker with trips and group expense splitting. Flutter, Riverpod, Drift, Supabase. Has a live web demo with sample data.
@@ -52,7 +52,7 @@ Full text of every page: https://sarankumar.dev/llms-full.txt
 - [Coin18](https://sarankumar.dev/projects/coin18): market-research app for coins, charts and a watchlist, with its own Node.js API that caches data and hides provider keys.
 - [Clean Scanner](https://sarankumar.dev/projects/clean-scanner): offline document and ID scanner with no ads, no login and no network for core features.
 
-The Sports Booking App and the Weather Monitoring App are live client apps on Google Play and the Apple App Store. The other five apps are his own and are currently in development. Each case study states what works today and what is still planned.
+The Sports Booking App and the Weather Monitoring App are client apps released on Google Play and the Apple App Store; the Weather Monitoring App is live, and the Sports Booking App's listings have since been taken down. The other five apps are his own and are currently in development. Each case study states what works today and what is still planned.
 
 ## Facts for citation
 
