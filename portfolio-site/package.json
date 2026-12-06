@@ -22,14 +22,14 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.2",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",
     "axe-core": "^4.14.1",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "yaml": "^2.9.1"
   }
 }
