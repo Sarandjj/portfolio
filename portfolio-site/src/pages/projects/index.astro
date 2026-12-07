@@ -35,7 +35,7 @@ const FILTERS = [
 
 <Base
   title="Flutter app projects and case studies | Sarankumar G"
-  description="Two client apps live on Google Play and the App Store, plus five of my own in development: FinWise, Nirai, NallHub, Coin18 and Clean Scanner."
+  description="Two client apps shipped to Google Play and the App Store, plus five of my own in development: FinWise, Nirai, NallHub, Coin18 and Clean Scanner."
   image="/og/projects.png"
   jsonLd={jsonLd}
 >
@@ -43,7 +43,7 @@ const FILTERS = [
     <div class="wrap">
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Projects' }]} />
       <h1 class="page-title" data-ta="நான் &lt;em&gt;உருவாக்குபவை.&lt;/em&gt;">Things I'm <em>building.</em></h1>
-      <p class="page-lede">Seven apps: two live on the Play Store and App Store, and five of my own in development. Each one has a case study with the problem, the build, the hard parts and where it stands.</p>
+      <p class="page-lede">Seven apps: two client apps shipped to the Play Store and App Store, and five of my own in development. Each one has a case study with the problem, the build, the hard parts and where it stands.</p>
 
       <div class="filters" id="filters" role="group" aria-label="Filter projects">
         {FILTERS.map(([key, label], i) => <button type="button" data-f={key} aria-pressed={String(i === 0)}>{label}</button>)}

@@ -180,7 +180,7 @@ const jsonLd = [
           {projects.map((p) => (
             <a class="apptile reveal" href={`/projects/${p.id}`} style={`--t1:${p.data.c1};--t2:${p.data.c2}`}>
               <span class="ic-tile sm" aria-hidden="true"><AppIcon name={p.id} /></span>
-              <span><b>{p.data.name}</b><small>{p.data.kind}</small><span class:list={['st', { live: p.data.status === 'live' }]}>{p.data.status === 'live' ? 'Live on both stores' : 'In progress'}</span></span>
+              <span><b>{p.data.name}</b><small>{p.data.kind}</small><span class:list={['st', p.data.status]}>{({ live: 'Live on both stores', shipped: 'Shipped to both stores' } as Record<string, string>)[p.data.status] ?? 'In progress'}</span></span>
               <i class="go" aria-hidden="true">→</i>
             </a>
           ))}
