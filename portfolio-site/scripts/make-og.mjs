@@ -3,7 +3,7 @@
 //   public/og/projects/<slug>.png  from scripts/og/project.html + each project's frontmatter
 //   public/og/blog/<slug>.png      from scripts/og/post.html + each post's frontmatter (blog.png for the index)
 //   public/og/<page>.png           from scripts/og/post.html, for about, contact, projects, services, recruiter
-// `node scripts/make-og.mjs pages` renders only the page images (incl. each service and Tamil Nadu); `... posts <slug> <slug>` only those posts.
+// `node scripts/make-og.mjs pages` renders only the page images (incl. each service, Tamil Nadu and each town); `... posts <slug> <slug>` only those posts.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -42,10 +42,18 @@ function servicePages() {
     ([, slug, name, c1, c2, h1, h1em]) => [`services/${slug}`, name, `${h1} ${h1em}`, 'Services', SERVICE_EMOJI[slug] ?? '🛠️', c1, c2],
   );
 }
+// Town pages: name, colours and emoji read from src/data/cities.ts.
+function townPages() {
+  const src = readFileSync(join(root, 'src/data/cities.ts'), 'utf8');
+  return [...src.matchAll(/slug: '([\w-]+)',\s*name: '([^']+)',[\s\S]*?km: (\d+),[\s\S]*?c1: '(#\w+)',\s*c2: '(#\w+)',\s*emoji: '([^']+)'/g)].map(
+    ([, slug, name, km, c1, c2, emoji]) => [`towns/${slug}`, name, `Flutter & app developer for ${name}`, km === '0' ? 'Kovilpatti · home town' : `Kovilpatti · ${km} km away`, emoji, c1, c2],
+  );
+}
 function pageShots() {
   mkdirSync(join(root, 'public/og/services'), { recursive: true });
+  mkdirSync(join(root, 'public/og/towns'), { recursive: true });
   const local = ['flutter-developer-tamil-nadu', 'Tamil Nadu', 'Flutter & web developer in Tamil Nadu', 'Kovilpatti · clients anywhere', '🌴', '#d4501e', '#c08a2b'];
-  for (const [slug, tag, title, project, emoji, c1, c2] of [...PAGES, ...servicePages(), local]) {
+  for (const [slug, tag, title, project, emoji, c1, c2] of [...PAGES, ...servicePages(), local, ...townPages()]) {
     shot('post.html', { tag: `${tag} · Sarankumar G`, title, project, emoji, c1, c2 }, join(root, 'public/og', `${slug}.png`));
   }
 }

@@ -1,0 +1,177 @@
+---
+// Town pages: /flutter-developer-kovilpatti, -thoothukudi, -tirunelveli, -sivakasi, -madurai.
+// The facts for each town live in src/data/cities.ts; read the rules at the top of that file before adding one.
+// /flutter-developer-tamil-nadu is its own page (src/pages/flutter-developer-tamil-nadu.astro) and links here.
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Page.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import AppIcon from '../components/AppIcon.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { SITE, PERSON_REF } from '../data/site';
+import { SERVICES } from '../data/services';
+import { CITIES, SHARED_FAQS, type City } from '../data/cities';
+
+export function getStaticPaths() {
+  return CITIES.map((city) => ({ params: { city: city.slug }, props: { city } }));
+}
+
+const { city } = Astro.props as { city: City };
+const path = `/flutter-developer-${city.slug}`;
+const url = `${SITE.url}${path}`;
+const home = city.km === 0;
+const apps = (await Promise.all(['nallhub', 'finwise', 'nirai'].map((id) => getEntry('projects', id)))).filter((p) => p !== undefined);
+const others = CITIES.filter((c) => c.slug !== city.slug);
+const faqs = [...city.faqs, ...SHARED_FAQS];
+
+const why: [string, string, string, string][] = [
+  home
+    ? ['Right here in town', 'I live and work in Kovilpatti, on IST, so replies and calls happen in your working day. We can talk in Tamil or English.', 'இதே ஊரில்', 'நான் கோவில்பட்டியில்தான் வசிக்கிறேன், IST நேரத்தில் வேலை செய்கிறேன்; அதனால் பதில்களும் அழைப்புகளும் உங்கள் வேலை நேரத்திலேயே. தமிழிலோ ஆங்கிலத்திலோ பேசலாம்.']
+    : [`About ${city.km} km away`, `I'm in Kovilpatti, about ${city.km} km from ${city.name}, on IST, so replies and calls happen in your working day. We can talk in Tamil or English.`, `சுமார் ${city.km} கி.மீ. தொலைவில்`, `நான் ${city.taFrom} சுமார் ${city.km} கி.மீ. தொலைவில் உள்ள கோவில்பட்டியில், IST நேரத்தில் இருக்கிறேன்; அதனால் பதில்களும் அழைப்புகளும் உங்கள் வேலை நேரத்திலேயே. தமிழிலோ ஆங்கிலத்திலோ பேசலாம்.`],
+  ['Apps in Tamil as well as English', 'NallHub, a school app for private schools in Tamil Nadu, has a full Tamil interface for parents. This site switches to Tamil too.', 'ஆங்கிலத்துடன் தமிழிலும் செயலிகள்', 'தமிழ்நாட்டுத் தனியார் பள்ளிகளுக்கான NallHub செயலியில் பெற்றோருக்கு முழுத் தமிழ் இடைமுகம் உண்டு. இந்த இணையதளமும் தமிழுக்கு மாறும்.'],
+  ['The whole job, one person', 'Design, the Android and iOS app, the website, the backend and the store release. You talk to the person who writes the code.', 'முழு வேலையும், ஒருவரிடம்', 'வடிவமைப்பு, Android, iOS செயலி, இணையதளம், backend, ஸ்டோர் வெளியீடு எல்லாம். நீங்கள் பேசுவது நிரல் எழுதுபவரிடமே.'],
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    '@id': `${url}#service`,
+    name: `Sarankumar G, Flutter and web developer for ${city.name}`,
+    url,
+    description: city.description,
+    provider: PERSON_REF,
+    address: { '@type': 'PostalAddress', addressLocality: 'Kovilpatti', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+    areaServed: [{ '@type': 'City', name: city.name, containedInPlace: { '@type': 'State', name: 'Tamil Nadu' } }, { '@type': 'State', name: 'Tamil Nadu' }],
+    knowsLanguage: ['en', 'ta'],
+    email: SITE.email,
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Services',
+      itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${SITE.url}/services/${s.slug}` } })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Flutter developer in Tamil Nadu', item: `${SITE.url}/flutter-developer-tamil-nadu` },
+      { '@type': 'ListItem', position: 3, name: city.name, item: url },
+    ],
+  },
+];
+---
+
+<Base
+  title={`Flutter & app developer in ${city.name} | Sarankumar G`}
+  description={city.description}
+  image={`/og/towns/${city.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <div class="page svc-page" style={`--t1:${city.c1};--t2:${city.c2}`}>
+    <div class="wrap">
+      <Breadcrumb
+        items={[
+          { label: 'Home', href: '/', ta: 'முகப்பு' },
+          { label: 'Tamil Nadu', href: '/flutter-developer-tamil-nadu', ta: 'தமிழ்நாடு' },
+          { label: city.name, ta: city.ta },
+        ]}
+      />
+
+      <header class="svc-hero">
+        <p class="label" style="margin:22px 0 0" data-ta={`${city.ta}, ${city.taDistrict}`}>{city.name}, {city.district}</p>
+        <h1 class="page-title" data-ta={`${city.taFor} <em>Flutter &amp; செயலி டெவலப்பர்.</em>`}>
+          Flutter and app developer <em>for {city.name}.</em>
+        </h1>
+        <p class="page-lede" data-ta={city.taLede}>{city.lede}</p>
+        <div class="page-cta">
+          <a class="btn solid" href="/contact?need=app" data-ta="உங்கள் திட்டத்தைப் பற்றிச் சொல்லுங்கள்">Tell me about your project</a>
+          <a class="btn ghost" href="/projects" data-ta="என் வேலைகளைப் பாருங்கள்">See my work</a>
+        </div>
+      </header>
+
+      <section>
+        <h2 class="sec-h" data-ta={`${city.ta}, <em>சுருக்கமாக.</em>`}>{city.name}, <em>in short.</em></h2>
+        <p class="lede" data-ta={city.taKnown}>{city.known}</p>
+      </section>
+
+      <section>
+        <h2 class="sec-h" data-ta={`${city.taTo} ஏற்ற <em>செயலி யோசனைகள்.</em>`}>App ideas <em>that fit {city.name}.</em></h2>
+        <ul class="svc-steps svc-why">
+          {city.ideas.map(([t, d, tt, td]) => (
+            <li>
+              <h3 data-ta={tt}>{t}</h3>
+              <p data-ta={td}>{d}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="sec-h" data-ta="ஏன் <em>என்னுடன்.</em>">Why work <em>with me.</em></h2>
+        <ul class="svc-steps svc-why">
+          {why.map(([t, d, tt, td]) => (
+            <li>
+              <h3 data-ta={tt}>{t}</h3>
+              <p data-ta={td}>{d}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="sec-h" data-ta="நான் செய்யும் <em>வேலைகள்.</em>">What I <em>build.</em></h2>
+        <div class="svc-others">
+          {SERVICES.map((s) => (
+            <a href={`/services/${s.slug}`} style={`--t1:${s.c1};--t2:${s.c2}`}>
+              <span class="ic-tile sm" aria-hidden="true"><AppIcon name={s.ic} /></span>
+              <span><b data-ta={s.ta.name}>{s.name}</b><small data-ta={`${s.ta.h1} ${s.ta.h1em}`}>{s.h1} {s.h1em}</small></span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sec-h" data-ta="தமிழ்நாட்டுக்காக <em>உருவாக்கியவை.</em>">Apps I've built <em>for Tamil Nadu.</em></h2>
+        <ul class="blog-list related">
+          {apps.map((p) => (
+            <li style={`--t1:${p.data.c1};--t2:${p.data.c2}`}>
+              <a href={`/projects/${p.id}`}>
+                <span class="bl-icon" aria-hidden="true"><AppIcon name={p.id} /></span>
+                <span class="mono meta svc-meta"><StatusBadge status={p.data.status} /><span>{p.data.kind}</span></span>
+                <h3>{p.data.name}</h3>
+                <p>{p.data.description ?? p.data.summary}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2 class="sec-h" data-ta="பொதுவான <em>கேள்விகள்.</em>">Common <em>questions.</em></h2>
+        <div class="faq">
+          {faqs.map(([q, a, tq, tan]) => <details><summary data-ta={tq}>{q}</summary><p data-ta={tan}>{a}</p></details>)}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sec-h" data-ta="அருகிலுள்ள <em>ஊர்கள்.</em>">Nearby <em>towns.</em></h2>
+        <p class="lede town-links">
+          {others.map((c) => <a href={`/flutter-developer-${c.slug}`} data-ta={c.ta}>{c.name}</a>)}
+          <a href="/flutter-developer-tamil-nadu" data-ta="தமிழ்நாடு முழுவதும்">All of Tamil Nadu</a>
+        </p>
+      </section>
+
+      <div class="cta-band">
+        <h2 data-ta="மனதில் ஒரு <em>செயலி இருக்கிறதா?</em>">Have an app <em>in mind?</em></h2>
+        <p data-ta="என்ன தேவை, யாருக்காக, தோராயமாக எப்போது என்று சொல்லுங்கள். தமிழிலோ ஆங்கிலத்திலோ பதில் அனுப்புவேன்.">Tell me what you need, who it is for and roughly when. I'll reply in Tamil or English.</p>
+        <a class="btn solid" href="/contact?need=app" data-ta="விலை மதிப்பீடு பெறுங்கள்">Get a quote</a>
+      </div>
+    </div>
+  </div>
+</Base>

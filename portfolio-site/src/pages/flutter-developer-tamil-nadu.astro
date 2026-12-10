@@ -1,7 +1,8 @@
 ---
 // One honest local page for searches like "Flutter developer in Tamil Nadu" or "web developer Tamil Nadu".
 // Only real facts: where Saran is, the time zone, Tamil-language work (NallHub), offline-first apps, remote clients.
-// Do not copy this page per city: many near-identical city pages are treated as spam.
+// Town pages (/flutter-developer-<town>) are linked below; each has its own facts in src/data/cities.ts.
+// Do not clone this page per city: many near-identical city pages are treated as spam.
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Page.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -9,6 +10,7 @@ import AppIcon from '../components/AppIcon.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import { SITE, PERSON_REF } from '../data/site';
 import { SERVICES } from '../data/services';
+import { CITIES } from '../data/cities';
 
 const url = `${SITE.url}/flutter-developer-tamil-nadu`;
 const nallhub = await getEntry('projects', 'nallhub');
@@ -178,6 +180,13 @@ const jsonLd = [
             </li>
           ))}
         </ul>
+      </section>
+
+      <section>
+        <h2 class="sec-h" data-ta="ஊர் <em>வாரியாக.</em>">Town <em>by town.</em></h2>
+        <p class="lede town-links">
+          {CITIES.map((c) => <a href={`/flutter-developer-${c.slug}`} data-ta={c.ta}>{c.name}</a>)}
+        </p>
       </section>
 
       <section id="faq">
