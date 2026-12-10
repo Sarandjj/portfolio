@@ -25,6 +25,11 @@ Full text of every page: https://sarankumar.dev/llms-full.txt
   - [Flutter app rescue](https://sarankumar.dev/services/flutter-app-rescue): auditing and fixing slow or buggy Flutter apps, worst problems first.
   - [Web development](https://sarankumar.dev/services/web-development): websites and web apps in React, Next.js, Astro and Flutter web, built so search engines can read them.
 - [Flutter and web developer in Tamil Nadu](https://sarankumar.dev/flutter-developer-tamil-nadu): based in Kovilpatti, Tamil Nadu (IST); apps in English and Tamil; works with clients across India and abroad.
+  - [Kovilpatti](https://sarankumar.dev/flutter-developer-kovilpatti): Flutter and web developer for Kovilpatti, his home town.
+  - [Thoothukudi](https://sarankumar.dev/flutter-developer-thoothukudi): Flutter and web developer for Thoothukudi.
+  - [Tirunelveli](https://sarankumar.dev/flutter-developer-tirunelveli): Flutter and web developer for Tirunelveli.
+  - [Sivakasi](https://sarankumar.dev/flutter-developer-sivakasi): Flutter and web developer for Sivakasi.
+  - [Madurai](https://sarankumar.dev/flutter-developer-madurai): Flutter and web developer for Madurai.
 - [About](https://sarankumar.dev/about): background, how he builds, and his stack.
 - [Projects](https://sarankumar.dev/projects): case studies of seven apps: two client apps shipped to both stores and five of his own.
 - [Recruiter view](https://sarankumar.dev/recruiter): experience, skills and apps on one page.

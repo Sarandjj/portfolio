@@ -394,3 +394,8 @@ a.chip:hover { color: var(--ink); border-color: var(--ink); }
 @media (max-width: 640px) { .svc-steps.svc-why { grid-template-columns: 1fr; } }
 .svc-also { margin-top: 22px; }
 .svc-also a, .facts dd a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* town pages: links to the other towns */
+.town-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.town-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 15px; transition: border-color 0.2s, background 0.2s; }
+.town-links a:hover, .town-links a:focus-visible { border-color: var(--t1, var(--ink)); background: color-mix(in srgb, var(--t1, #888) 10%, transparent); }
