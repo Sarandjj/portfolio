@@ -37,11 +37,11 @@ jobs:
     env:
       HAS_FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SARAN_PORTFOLIO_76B1F != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the sitemap's "last changed" dates come from git history
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: portfolio-site/.nvmrc
           cache: npm
@@ -60,7 +60,7 @@ jobs:
         run: node scripts/check-lighthouse.mjs
       - name: Keep the Lighthouse reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-reports
           path: portfolio-site/.lighthouseci/reports
