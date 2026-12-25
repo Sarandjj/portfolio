@@ -165,7 +165,7 @@ h2 em { color: var(--accent-text); }
 .cmdk li.sel { background: var(--paper2); }
 
 /* ---------- reveal on scroll (content stays visible without JS) ---------- */
-.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s, transform 0.9s cubic-bezier(0.2, 0.75, 0.2, 1); }
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1); }
 .js .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -199,10 +199,10 @@ h2 em { color: var(--accent-text); }
 
 /* soft colour light that drifts behind glass */
 .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
-.aurora i { position: absolute; border-radius: 50%; opacity: 0.55; will-change: transform; animation: float 26s ease-in-out infinite alternate; }
+.aurora i { position: absolute; border-radius: 50%; opacity: 0.55; }
 .aurora .a1 { width: 620px; height: 620px; left: -160px; top: -120px; background: radial-gradient(circle, rgba(255, 122, 69, 0.55), transparent 65%); }
-.aurora .a2 { width: 560px; height: 560px; right: 4%; top: 6%; background: radial-gradient(circle, rgba(61, 139, 255, 0.45), transparent 65%); animation-duration: 32s; animation-delay: -8s; }
-.aurora .a3 { width: 520px; height: 520px; left: 34%; bottom: -220px; background: radial-gradient(circle, rgba(34, 211, 182, 0.4), transparent 65%); animation-duration: 38s; animation-delay: -16s; }
+.aurora .a2 { width: 560px; height: 560px; right: 4%; top: 6%; background: radial-gradient(circle, rgba(61, 139, 255, 0.45), transparent 65%); }
+.aurora .a3 { width: 520px; height: 520px; left: 34%; bottom: -220px; background: radial-gradient(circle, rgba(34, 211, 182, 0.4), transparent 65%); }
 .aurora.soft i { opacity: 0.3; }
 @keyframes float { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(60px, 40px) scale(1.12); } 100% { transform: translate(-40px, 70px) scale(0.95); } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .aurora i { opacity: 0.32; } }

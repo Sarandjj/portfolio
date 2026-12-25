@@ -1,5 +1,6 @@
 import { istNow, phaseOf, type Phase } from './time';
 import { setSleep, isAsleep } from './mayil';
+import { launchDemo } from './demo';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
@@ -29,11 +30,9 @@ function paintSky() {
   $('#stars').style.opacity = String(s.stars);
   $('#pTime').textContent = t.hhmm;
   $('#wTime').textContent = t.hhmm;
-  $('#clock').textContent = t.hhmm;
   $('#istSmall').textContent = 'IST ' + t.hhmm;
   $('#wLabel').textContent = 'Tamil Nadu · ' + s.label;
   $('#wNote').textContent = s.note;
-  $('#clockNote').textContent = ph === 'night' ? 'Asleep now, back in the morning' : 'Awake right now';
   setSleep(ph === 'night');
 }
 // first paint: jump straight to the right sky, no 1.2s colour transition
@@ -55,7 +54,7 @@ $('#skypick').addEventListener('click', (e) => {
 const LINES = {
   en: [
     "Vanakkam! I'm Mayil, Tamil for peacock 🦚",
-    'Tap an app on the phone!',
+    'Apps with a green dot really run. Tap one!',
     'The sky follows Tamil Nadu time ☀️',
     'From Kovilpatti, home of kadalai mittai 🥜',
     'Press ⌘K to jump anywhere',
@@ -98,29 +97,77 @@ const pages = $$('.win-page');
 let openedFrom: HTMLElement | null = null;
 
 const phoneScreen = $('#screen');
-function closeApp() {
+/* A live demo runs right in the phone when the page is wide enough for it to be used with a mouse. On a
+   phone, a phone inside a phone is too small to tap, so the window offers the app full screen instead. */
+const roomToRun = matchMedia('(min-width: 961px) and (hover: hover)');
+const runBox = $('#run');
+const runbar = $('#runbar');
+let stopDemo: (() => void) | null = null;
+function stopRun() {
+  if (!stopDemo) return;
+  const stop = stopDemo;
+  stopDemo = null;
+  runbar.hidden = true;
+  $('#skypick').classList.remove('away');
+  // let the window shrink back into its icon first, then unload the app
+  setTimeout(() => { if (!stopDemo) { stop(); win.classList.remove('running'); } }, reduce ? 0 : 450);
+}
+function runApp(btn: HTMLElement) {
+  const { demoUrl, demoTitle, demoName } = btn.dataset;
+  const page = btn.closest<HTMLElement>('.win-page')!;
+  for (const v of ['--c1', '--c2']) win.style.setProperty(v, page.style.getPropertyValue(v));
+  const icon = document.createElement('span');
+  icon.className = 'demo-ic';
+  icon.append(page.querySelector('.splash .appicon')!.cloneNode(true));
+  stopDemo = launchDemo(runBox, { url: demoUrl!, title: demoTitle!, name: demoName!, icon });
+  win.classList.add('running');
+  if (!navigator.onLine) return; // the phone says so itself; nothing is running
+  $('#runName').textContent = demoName!;
+  $<HTMLAnchorElement>('#runCase').href = btn.dataset.case!;
+  $<HTMLAnchorElement>('#runFull').href = demoUrl!;
+  runbar.hidden = false;
+  $('#skypick').classList.add('away');
+  dispatchEvent(new CustomEvent('site:track', { detail: { name: 'demo_launch', params: { demo: demoTitle! } } }));
+}
+
+function closeApp(refocus: unknown = true) {
   if (!win.classList.contains('open')) return;
   win.classList.remove('open');
   win.style.removeProperty('transform');
+  stopRun();
   phoneScreen.classList.remove('app-open');
   win.setAttribute('aria-hidden', 'true');
   win.setAttribute('inert', '');
-  openedFrom?.focus({ preventScroll: true });
+  if (refocus) openedFrom?.focus({ preventScroll: true });
 }
-function openApp(btn: HTMLElement) {
+function openApp(btn: HTMLElement, from = btn) {
   const id = btn.dataset.app!;
   pages.forEach((p) => p.classList.toggle('on', p.id === `app-${id}`));
   const screenBox = $('#screen').getBoundingClientRect();
   const icon = btn.querySelector('i')!.getBoundingClientRect();
   win.style.transformOrigin = `${icon.left + icon.width / 2 - screenBox.left}px ${icon.top + icon.height / 2 - screenBox.top}px`;
-  openedFrom = btn;
+  openedFrom = from;
   win.removeAttribute('inert');
   win.setAttribute('aria-hidden', 'false');
   win.classList.add('open');
   phoneScreen.classList.add('app-open');
   $('#home').classList.add('used');
-  win.querySelector<HTMLElement>('.win-page.on .go, .win-page.on h2')?.focus?.({ preventScroll: true });
+  // someone who asked their browser to save data gets the page with the button (and the size) first
+  const run = win.querySelector<HTMLElement>('.win-page.on [data-run]');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (run && roomToRun.matches && !saveData) {
+    runApp(run);
+    $('#runClose').focus({ preventScroll: true });
+  } else {
+    const first = [...win.querySelectorAll<HTMLElement>('.win-page.on .go, .win-page.on h2')].find((el) => el.offsetParent);
+    first?.focus({ preventScroll: true });
+  }
 }
+$('#runClose').addEventListener('click', closeApp);
+win.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-run]');
+  if (b) runApp(b);
+});
 win.setAttribute('inert', '');
 
 /* drag the home bar up to close the app, like iOS (a plain tap still closes it) */
@@ -161,49 +208,10 @@ win.addEventListener('click', (e) => {
 });
 addEventListener('keydown', (e) => e.key === 'Escape' && closeApp());
 
-/* ---------- terminal tile ---------- */
-const LINES_T = [
-  '$ flutter build web --release',
-  '<span class="ok">✓</span> Built build/web',
-  '$ firebase deploy --only hosting',
-  '<span class="ok">✓</span> Deploy complete',
-];
-const term = $('#term');
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-async function runTerm() {
-  if (reduce) {
-    term.innerHTML = LINES_T.map((l) => `<div>${l}</div>`).join('');
-    return;
-  }
-  for (;;) {
-    term.innerHTML = '';
-    for (const line of LINES_T) {
-      const div = document.createElement('div');
-      term.append(div);
-      if (line.startsWith('$')) {
-        for (let i = 1; i <= line.length; i++) {
-          div.textContent = line.slice(0, i);
-          const cur = document.createElement('span');
-          cur.className = 'cur';
-          div.append(cur);
-          await wait(28);
-        }
-        div.textContent = line;
-      } else {
-        await wait(500);
-        div.innerHTML = line;
-      }
-      await wait(350);
-    }
-    await wait(3500);
-  }
-}
-runTerm();
-
-/* ---------- glass cards: light follows the pointer, with a small 3D tilt ---------- */
+/* ---------- glass cards: light follows the pointer; the two buttons in the hero also tilt a little ---------- */
 if (matchMedia('(hover: hover)').matches && !reduce) {
   $$('.pcard, .door').forEach((c) => {
-    const tilt = !c.classList.contains('feat');
+    const tilt = c.classList.contains('door');
     c.addEventListener('pointermove', (e) => {
       const r = c.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -241,25 +249,6 @@ $$('.biotog button').forEach((b) =>
   }),
 );
 
-/* ---------- project filters ---------- */
-$$('.filters button').forEach((b) =>
-  b.addEventListener('click', () => {
-    const f = b.dataset.f!;
-    $$('.filters button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    $$('[data-cards]').forEach((grid) => {
-      let shown = 0;
-      grid.querySelectorAll<HTMLElement>('[data-tags]').forEach((c) => {
-        const on = f === 'all' || c.dataset.tags!.split(' ').includes(f);
-        c.hidden = !on;
-        if (on) shown++;
-      });
-      grid.hidden = shown === 0;
-      const head = grid.previousElementSibling as HTMLElement | null;
-      if (head?.hasAttribute('data-group')) head.hidden = shown === 0;
-    });
-  }),
-);
-
 /* ---------- case studies already read (stored in this browser only) ---------- */
 let seen: string[] = [];
 try { seen = JSON.parse(localStorage.getItem('seen-projects') ?? '[]'); } catch {}
@@ -267,12 +256,6 @@ const cards = $$('[data-slug]');
 cards.forEach((c) => {
   if (seen.includes(c.dataset.slug!)) c.querySelector<HTMLElement>('.seen')!.hidden = false;
 });
-const read = cards.filter((c) => seen.includes(c.dataset.slug!)).length;
-if (read > 0) {
-  const sc = $('#seenCount');
-  sc.textContent = `You've read ${read} of ${cards.length}`;
-  sc.hidden = false;
-}
 
 /* ---------- thoranam: leaves near the pointer flick and spring back ---------- */
 const thor = document.querySelector<SVGSVGElement>('.thoranam svg');
@@ -322,21 +305,75 @@ if (hero && field && !reduce && matchMedia('(hover: hover)').matches) {
   hero.addEventListener('pointerleave', () => field.style.setProperty('--hx', '-500px'));
 }
 
-/* ---------- clock tile: place the sun or moon on the day arc ---------- */
-const arc = document.querySelector<SVGSVGElement>('.dayarc');
-function placeOrb() {
-  if (!arc) return;
-  const t = istNow();
-  const h = t.h + Number(t.m) / 60;
-  const day = h >= 6 && h < 18;
-  // 6:00 → left end, 12:00 → top, 18:00 → right end; the night runs the same arc from 18:00 to 6:00
-  const p = day ? (h - 6) / 12 : ((h + 6) % 24) / 12;
-  const a = Math.PI * (1 - p);
-  const orb = arc.querySelector<SVGCircleElement>('.orb')!;
-  orb.setAttribute('cx', (60 + 52 * Math.cos(a)).toFixed(1));
-  orb.setAttribute('cy', (40 - 36 * Math.sin(a)).toFixed(1));
-  arc.style.setProperty('--dp', String(Math.round(p * 100)));
-  arc.classList.toggle('night', !day);
+/* ---------- the tour: the phone travels down the page and shows the app being read about ----------
+   The travelling is plain CSS (position: sticky inside .phone-track). This sets how far the track
+   reaches, and which app is on the screen. The same media query is in home.css. */
+const wide = matchMedia('(min-width: 1100px) and (min-height: 600px)');
+const stages = $$('.stage');
+const tour = $('#tour');
+const track = $('.phone-track');
+const work = $('#work');
+let step = -1;
+function measureTrack() {
+  if (!wide.matches || !stages.length) return void track.style.removeProperty('height');
+  const end = stages[stages.length - 1].getBoundingClientRect().bottom;
+  track.style.height = `${Math.round(end - $('.phone-col').getBoundingClientRect().top)}px`;
 }
-placeOrb();
-setInterval(placeOrb, 60000);
+function setStep(n: number) {
+  if (n === step) return;
+  step = n;
+  const slug = stages[n]?.dataset.slug;
+  const on = Boolean(slug);
+  // an app left running gives way once the page is about a different one
+  if (win.classList.contains('open') && openedFrom?.dataset.app !== slug && !(openedFrom === tour && tour.dataset.app === slug)) closeApp(false);
+  $$('.tour-app').forEach((a) => {
+    const i = stages.findIndex((s) => s.dataset.slug === a.dataset.tour);
+    a.classList.toggle('on', i <= n);
+    a.classList.toggle('under', i < n);
+    if (i === n) tour.setAttribute('aria-label', `Run ${a.dataset.name}, live demo`);
+  });
+  tour.classList.toggle('on', on);
+  if (!on && document.activeElement === tour) tour.blur(); // it is about to be hidden
+  tour.tabIndex = on ? 0 : -1;
+  tour.setAttribute('aria-hidden', String(!on));
+  tour.dataset.app = slug ?? '';
+  $('#home').toggleAttribute('inert', on);
+  $('.dock').toggleAttribute('inert', on);
+  $('#skypick').classList.toggle('touring', on);
+  work.classList.toggle('tinted', on);
+  if (on) work.style.setProperty('--tint', stages[n].style.getPropertyValue('--c1'));
+}
+function findStep() {
+  if (!wide.matches) return setStep(-1);
+  let n = -1;
+  stages.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.55) n = i; });
+  setStep(n);
+}
+tour.addEventListener('click', () => {
+  const b = $(`#home [data-app="${tour.dataset.app}"]`);
+  if (b) openApp(b, tour);
+});
+let queued = false;
+addEventListener('scroll', () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; findStep(); });
+}, { passive: true });
+const refit = () => { measureTrack(); findStep(); };
+wide.addEventListener('change', refit);
+if ('ResizeObserver' in window) new ResizeObserver(refit).observe($('#main'));
+addEventListener('resize', refit);
+refit();
+
+/* Small screens: the app cards stack, each sliding over the one before (home.css). */
+stages.forEach((s, i) => {
+  // the picture of the app opens it too, like tapping the phone on a wide screen
+  s.querySelector('.feat-shots, .half-shots')?.addEventListener('click', () => s.querySelector<HTMLElement>('.btn.solid')?.click());
+  // tabbing back to a card that a later one has covered brings it into view again
+  s.addEventListener('focusin', () => {
+    const next = stages[i + 1];
+    if (wide.matches || !next || getComputedStyle(s).position !== 'sticky') return;
+    const covered = s.getBoundingClientRect().bottom - next.getBoundingClientRect().top;
+    if (covered > 0) scrollBy({ top: -covered - 16, behavior: 'instant' });
+  });
+});

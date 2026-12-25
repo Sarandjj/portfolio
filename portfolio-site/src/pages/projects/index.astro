@@ -5,8 +5,12 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import { getProjects } from '../../lib/projects';
 import { SITE } from '../../data/site';
+import { shots } from '../../lib/shots';
 
 const projects = await getProjects();
+// apps people can open right now come first, with their real screens; the rest are plain cards
+const LIVE = await Promise.all(projects.filter((p) => p.data.demo && p.data.screens.length > 0).map(async (p) => ({ ...p, shots: await shots(p.data.screens) })));
+const REST = projects.filter((p) => !LIVE.some((l) => l.id === p.id));
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -51,21 +55,37 @@ const FILTERS = [
 
       <div class="pgrid" id="pgrid">
         {
-          projects.map((p) => (
-            <a class="pcard wk reveal" href={`/projects/${p.id}`} data-tags={p.data.tags.join(' ')} style={`--c1:${p.data.c1};--c2:${p.data.c2}`}>
-              <div class="wk-cover">
-                <span class="wk-icon" style={`view-transition-name:ic-${p.id}`} aria-hidden="true"><AppIcon name={p.id} /></span>
-                <span class="wm" aria-hidden="true"><AppIcon name={p.id} /></span>
-                <span class="wk-badges">
-                  <StatusBadge status={p.data.status} />
-                  {p.data.demo && <span class="badge demo" data-ta="நேரடி டெமோ">Live demo</span>}
-                </span>
-              </div>
+          LIVE.map((p) => (
+            <a class="pcard wk wk-show reveal" href={`/projects/${p.id}`} data-tags={p.data.tags.join(' ')} style={`--c1:${p.data.c1};--c2:${p.data.c2}`}>
               <div class="wk-body">
+                <div class="wk-head">
+                  <span class="wk-icon" style={`view-transition-name:ic-${p.id}`} aria-hidden="true"><AppIcon name={p.id} /></span>
+                  <StatusBadge status={p.data.status} />
+                  <span class="badge is-demo" data-ta="நேரடி டெமோ">Live demo</span>
+                </div>
                 <h2>{p.data.name} <em>{p.data.kind}</em></h2>
                 <p>{p.data.summary}</p>
                 <div class="chips">{p.data.stack.slice(0, 4).map((s) => <span class="chip">{s}</span>)}</div>
-                <span class="more">{p.data.demo ? 'Case study and live demo' : 'Read the case study'} <b aria-hidden="true">→</b></span>
+                <span class="more">Case study and live demo <b aria-hidden="true">→</b></span>
+              </div>
+              <div class="wk-shots" aria-hidden="true">
+                {p.shots.slice(0, 3).map((sh) => <img src={sh.src} srcset={sh.srcset} sizes="(max-width: 760px) 170px, 210px" alt="" width={sh.width} height={sh.height} loading="lazy" decoding="async" />)}
+              </div>
+            </a>
+          ))
+        }
+        {
+          REST.map((p) => (
+            <a class="pcard wk wk-plain reveal" href={`/projects/${p.id}`} data-tags={p.data.tags.join(' ')} style={`--c1:${p.data.c1};--c2:${p.data.c2}`}>
+              <div class="wk-body">
+                <div class="wk-head">
+                  <span class="wk-icon" style={`view-transition-name:ic-${p.id}`} aria-hidden="true"><AppIcon name={p.id} /></span>
+                  <StatusBadge status={p.data.status} />
+                </div>
+                <h2>{p.data.name} <em>{p.data.kind}</em></h2>
+                <p>{p.data.summary}</p>
+                <div class="chips">{p.data.stack.slice(0, 4).map((s) => <span class="chip">{s}</span>)}</div>
+                <span class="more">Read the case study <b aria-hidden="true">→</b></span>
               </div>
             </a>
           ))
@@ -92,12 +112,21 @@ const FILTERS = [
       btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       const f = b.dataset.f!;
       let shown = 0;
+      // cards that stay slide to their new place
+      const before = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
       cards.forEach((c) => {
         const ok = f === 'all' || (c.dataset.tags ?? '').split(' ').includes(f);
         c.hidden = !ok;
         if (ok) shown++;
       });
       document.querySelector<HTMLElement>('#none')!.hidden = shown > 0;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cards.filter((c) => !c.hidden).forEach((c) => {
+        const a = before.get(c);
+        const now = c.getBoundingClientRect();
+        const from = a ? { transform: `translate(${a.left - now.left}px, ${a.top - now.top}px)` } : { opacity: 0, transform: 'scale(0.97)' };
+        c.animate([from, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      });
     });
   </script>
 </Base>

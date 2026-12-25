@@ -1,5 +1,6 @@
 ---
 name: Sports Booking App
+short: Sports
 kind: court booking and matches
 description: A sports app for booking courts, joining matches and managing player profiles, released on Google Play and the App Store. Built in Flutter with Firebase.
 summary: A sports app for booking courts, joining matches and managing player profiles, released on Google Play and the App Store. I built the Flutter app and its Firebase, push-notification and payment integrations.

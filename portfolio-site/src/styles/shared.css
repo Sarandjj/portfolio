@@ -27,15 +27,13 @@
 .box li::before { content: '✓'; position: absolute; left: 0; color: #1a9d5b; font-weight: 700; }
 
 /* ---------- analytics consent ---------- */
-.consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: 0 24px 50px -24px rgba(20, 20, 18, 0.5); }
+.consent { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; margin: 0 auto; max-width: 860px; display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px 12px 20px; box-shadow: 0 24px 50px -24px rgba(20, 20, 18, 0.5); }
 .consent[hidden] { display: none; }
-.consent p { margin: 0; font-size: 14.5px; color: var(--muted); }
-.consent .consent-title { font-weight: 600; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; }
+.consent p { margin: 0; flex: 1 1 320px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.consent .consent-title { font-weight: 600; color: var(--ink); margin-right: 4px; }
 .consent a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
-.consent-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 700px) { .consent { right: auto; } }
-
+.consent-actions { display: flex; gap: 8px; }
 /* ---------- glossy icon tile used everywhere (app icons, step icons, offers) ---------- */
 .ic-tile { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
   background: linear-gradient(135deg, var(--t1, var(--accent)), var(--t2, var(--zari))); box-shadow: 0 12px 22px -12px var(--t1, var(--accent)), 0 1px 0 rgba(255, 255, 255, 0.4) inset;

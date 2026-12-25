@@ -57,6 +57,9 @@ with `firebase init hosting:github`. Without it, the checks still run and nothin
 | `src/data/site.ts` | Name, email, links, nav, form endpoint, status labels, planned posts |
 | `src/content/projects/*.md` | The 5 case studies. Frontmatter = status, stack, "works today", numbers, architecture steps, `todo` list. Body = the story |
 | `src/pages/index.astro` | Home page sections |
+| `src/scripts/demo.ts` | Runs a live demo inside a phone: the home page phone (apps with a green dot) and the case studies. A project gets one by adding `demo` (url, size, note) to its frontmatter. The demos only allow sarankumar.dev, so on localhost the phone shows a blocked page |
+| `src/scripts/shot-viewer.ts` | Case study screenshots: tap one to see it large, then swipe or use the arrows |
+| `src/assets/shots/<app>/` | Real app screens, 780 × 1414, taken from the live demos with made-up data. Listed under `screens` in the project's frontmatter |
 | `src/pages/404.astro` | Kili 404 page (real 404 status) |
 | `src/layouts/Base.astro` | `<head>`: title, description, canonical, Open Graph, Twitter, JSON-LD slot, theme script |
 | `src/components/` | Nav, Footer, CommandMenu, Kili (mascot), Phone (apps, sky, windows) |

@@ -186,13 +186,16 @@
 
 /* real screenshots on case studies */
 .shot-img { width: 150px; height: auto; aspect-ratio: 540 / 979; object-fit: cover; border-radius: 22px; border: 5px solid #0c0c0c; background: #0c0c0c; box-shadow: 0 30px 50px -24px rgba(20, 20, 18, 0.45); }
-.shot-img:nth-child(2) { transform: translateY(18px); }
+.shots-real a:nth-child(2) { transform: translateY(18px); }
 @media (max-width: 960px) { .shot-img { width: 120px; } }
 /* three phones side by side: shrink to fit the column instead of spilling out of it */
 .shots-real { padding-left: 12px; padding-right: 12px; }
-.shots-real .shot-img { width: auto; min-width: 0; flex: 0 1 150px; }
-@media (max-width: 960px) { .shots-real .shot-img { flex-basis: 120px; } }
-@media (max-width: 420px) { .shots-real .shot-img:nth-child(3) { display: none; } }
+.shots-real a { min-width: 0; flex: 0 1 150px; border-radius: 22px; cursor: zoom-in; transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.shots-real a:hover { translate: 0 -6px; }
+.shots-real a:nth-child(n + 4) { display: none; } /* still in the large viewer */
+.shots-real .shot-img { width: 100%; display: block; }
+@media (max-width: 960px) { .shots-real a { flex-basis: 120px; } }
+@media (max-width: 420px) { .shots-real { gap: 10px; padding-inline: 0; } .shots-real .shot-img { border-width: 4px; border-radius: 18px; } }
 
 /* "Go deeper" sections on case studies: simple first, detail on demand */
 .prose details { border: 1px solid var(--line); border-radius: 18px; background: var(--card); margin: 0 0 12px; padding: 0 20px; }

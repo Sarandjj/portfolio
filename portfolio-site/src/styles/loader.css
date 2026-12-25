@@ -50,7 +50,7 @@ img.img-wait { background: linear-gradient(105deg, color-mix(in srgb, var(--ink)
 .demo-load .dl-msg { font-size: 14px; min-height: 2.6em; opacity: 0.95; }
 .demo-load .dl-bar { width: 160px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
 .demo-load .dl-bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: inherit; transition: width 14s cubic-bezier(0.05, 0.6, 0.1, 1); }
-.demo-load.go .dl-bar i { width: 90%; }
+.demo-load.started .dl-bar i { width: 90%; }
 .demo-load.done .dl-bar i { width: 100%; transition-duration: 0.3s; }
 .demo-load a { color: #fff; text-decoration: underline; font-size: 13px; }
 
