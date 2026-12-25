@@ -6,6 +6,8 @@ const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: z.object({
     name: z.string(),
+    /** the name under the icon on the home page phone, when the full name is too long for one line */
+    short: z.string().optional(),
     kind: z.string(),
     summary: z.string(),
     /** meta description for search results, when summary is longer than ~160 characters */
@@ -42,6 +44,8 @@ const projects = defineCollection({
     demo: z
       .object({
         url: z.string(),
+        /** download size of the first launch, shown before it starts */
+        size: z.string(),
         /** shown under the phone */
         note: z.string(),
       })

@@ -1,5 +1,6 @@
 ---
 name: Clean Scanner
+short: Scanner
 kind: offline document scanner
 summary: An offline document and ID scanner. Clean PDFs, no ads, no login, and nothing leaves the phone.
 status: progress

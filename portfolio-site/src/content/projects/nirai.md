@@ -28,12 +28,16 @@ architecture:
     - { label: "Sync engine", note: "downloads the Drive file, merges, applies in one transaction" }
     - { label: "Your Google Drive", note: "one private JSON file in the app's own data folder" }
     - { label: "Your other device", note: "runs the same merge and ends up identical" }
+screens:
+  - { src: "/shots/nirai/today.jpg", alt: "Nirai Today screen with overdue tasks, labels and projects (demo data)" }
+  - { src: "/shots/nirai/habits.jpg", alt: "Nirai habits screen with streaks and a day-by-day grid for each habit (demo data)" }
+  - { src: "/shots/nirai/board.jpg", alt: "Nirai project board with a To do column and task due dates (demo data)" }
 demo:
   url: https://nirai-managetask-demo.web.app/
+  size: about 3 MB
   note: This is the real Nirai app running in your browser with made-up tasks. Open Today, check a task off, try the Client app board. Nothing is saved or sent anywhere, and a reload starts fresh.
 todo:
   - Confirm the status and any Play Store or beta link
-  - 3 to 6 screenshots or a short screen recording
   - Why you are making it free
   - Release plan, if any
 ---

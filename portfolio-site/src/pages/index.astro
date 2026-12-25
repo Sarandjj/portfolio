@@ -14,25 +14,16 @@ import { getPosts, readingMinutes } from '../lib/posts';
 import { getProjects, isClient } from '../lib/projects';
 import { shots } from '../lib/shots';
 const PROJECTS = (await getProjects()).map((p) => ({ slug: p.id, ...p.data }));
-const LIVE = PROJECTS.filter(isClient);
-const OWN = PROJECTS.filter((p) => !isClient(p));
-const FEATURED = OWN.find((p) => p.screens.length > 0);
-const FEATURED_SHOTS = FEATURED ? await shots(FEATURED.screens) : [];
-const REST = OWN.filter((p) => p !== FEATURED);
-const DEMOS = PROJECTS.filter((p) => p.demo);
-const FILTERS = [['all', 'All'], ['live', 'On the stores'], ['mobile', 'Mobile'], ['web', 'Web'], ['backend', 'Backend']];
-const tagsOf = (p: (typeof PROJECTS)[number]) => [...p.tags, ...(p.links.length ? ['live'] : [])].join(' ');
+// three tiers: apps you can open right now (with their real screens), client work, and the rest
+const DEMOS = await Promise.all(PROJECTS.filter((p) => p.demo && p.screens.length > 0).map(async (p) => ({ ...p, shots: await shots(p.screens) })));
+const [FEATURED, ...MORE_DEMOS] = DEMOS;
+const isDemo = (p: (typeof PROJECTS)[number]) => DEMOS.some((d) => d.slug === p.slug);
+const ROWS = [
+  { list: PROJECTS.filter(isClient), en: 'Shipped to the stores <span>client projects</span>', ta: 'வாடிக்கையாளர்களுக்காக வெளியிட்டவை <span>வாடிக்கையாளர் திட்டங்கள்</span>' },
+  { list: PROJECTS.filter((p) => !isClient(p) && !isDemo(p)), en: 'More of my own apps <span>built end to end</span>', ta: 'என் சொந்த செயலிகள் <span>முழுமையாக நானே உருவாக்கியவை</span>' },
+];
 
-const codeSample = `<span class="k">class</span> <span class="f">YourApp</span> <span class="k">extends</span> <span class="f">StatelessWidget</span> {
-  <span class="d">// idea → store, one codebase</span>
-  <span class="k">@override</span>
-  <span class="f">Widget</span> <span class="c">build</span>(<span class="f">BuildContext</span> context) {
-    <span class="k">return</span> <span class="f">MaterialApp</span>(
-      title: <span class="s">'Your app'</span>,
-      home: <span class="k">const</span> <span class="f">Delightful</span>(),
-    );
-  }
-}`;
+const NIRAI = PROJECTS.find((p) => p.slug === 'nirai')!;
 
 const posts = await getPosts();
 const jsonLd = [
@@ -90,7 +81,8 @@ const jsonLd = [
         </div>
       </div>
       <div class="phone-col">
-        <Phone />
+        {/* on wide screens this track reaches down to the last live app, and the phone travels along it */}
+        <div class="phone-track"><Phone /></div>
       </div>
     </div>
     <div class="wrap">
@@ -101,7 +93,6 @@ const jsonLd = [
         <li><b data-count="100">100</b> <span data-ta="Lighthouse அணுகல்தன்மை மதிப்பெண்">Lighthouse accessibility score</span></li>
       </ul>
     </div>
-    <a class="scrollcue" href="#work" aria-label="Scroll to my work"><span></span></a>
   </section>
 
   <section id="work" class="has-aurora" style="padding-top:60px">
@@ -113,50 +104,15 @@ const jsonLd = [
         Two client apps shipped to the Play Store and App Store, and five of my own. Each one has a short case study: the problem, the build, the hard part, and where it stands.
       </p>
 
-      <div class="filters reveal" role="group" aria-label="Filter projects">
-        {FILTERS.map(([v, l], i) => (
-          <button type="button" data-f={v} aria-pressed={i === 0 ? 'true' : 'false'}>
-            {l} <span class="cnt">{v === 'all' ? PROJECTS.length : PROJECTS.filter((p) => tagsOf(p).split(' ').includes(v)).length}</span>
-          </button>
-        ))}
-        <span class="seen-count" id="seenCount" hidden></span>
-      </div>
-
-      <h3 class="group reveal" data-group data-ta="வாடிக்கையாளர்களுக்காக வெளியிட்டவை &lt;span&gt;வாடிக்கையாளர் திட்டங்கள்&lt;/span&gt;">Shipped to the stores <span>client projects</span></h3>
-      <div class="cards" data-cards>
-        {
-          LIVE.map((p) => (
-            <a class="pcard reveal" href={`/projects/${p.slug}`} style={`--c1:${p.c1};--c2:${p.c2}`} data-tags={tagsOf(p)} data-slug={p.slug}>
-              <span class="corners" aria-hidden="true"></span>
-              <div class="pc-top">
-                <span class="icon" style={`view-transition-name:ic-${p.slug}`} aria-hidden="true"><AppIcon name={p.slug} /></span>
-                <span class="wm" aria-hidden="true"><AppIcon name={p.slug} /></span>
-                <span class="fig mono">FIG. {String(p.order).padStart(2, '0')}<span class="seen" hidden> · ✓ read</span></span>
-                <span class="badge" data-status={p.status}>{STATUS_LABEL[p.status]}</span>
-              </div>
-              <h3>{p.name}</h3>
-              <p class="kind">{p.kind} · {p.platforms}</p>
-              <p class="sum">{p.summary}</p>
-              <div class="pc-foot">
-                <span class="stores">{p.links.map((l) => <i>{l.label}</i>)}</span>
-                <span class="more">Case study <b aria-hidden="true">→</b></span>
-              </div>
-            </a>
-          ))
-        }
-      </div>
-
-      <h3 class="group reveal" data-group data-ta="என் சொந்த செயலிகள் &lt;span&gt;முழுமையாக நானே உருவாக்கியவை&lt;/span&gt;">My own apps <span>built end to end</span></h3>
-      <div class="cards" data-cards>
+      <h3 class="group reveal"><span class="g-main" data-ta="உங்கள் உலாவியிலேயே முயற்சி செய்யுங்கள்.">Try them in your browser.</span> <span data-ta="போலித் தரவு, பதிவு தேவையில்லை">made-up data, no sign-up</span></h3>
+      <div class="cards" id="stages">
         {FEATURED && (
-          <article class="pcard feat beam reveal" style={`--c1:${FEATURED.c1};--c2:${FEATURED.c2}`} data-tags={tagsOf(FEATURED)} data-slug={FEATURED.slug}>
-            <span class="beam-line" aria-hidden="true"></span>
-            <span class="corners" aria-hidden="true"></span>
+          <article class="pcard feat stage reveal" style={`--c1:${FEATURED.c1};--c2:${FEATURED.c2}`} data-slug={FEATURED.slug}>
             <div class="feat-text">
-              <div class="pc-top">
+              <div class="pc-head">
                 <span class="icon" style={`view-transition-name:ic-${FEATURED.slug}`} aria-hidden="true"><AppIcon name={FEATURED.slug} /></span>
-                <span class="fig mono">FIG. {String(FEATURED.order).padStart(2, '0')} · featured<span class="seen" hidden> · ✓ read</span></span>
                 <span class="badge" data-status={FEATURED.status}>{STATUS_LABEL[FEATURED.status]}</span>
+                <span class="seen mono" hidden>✓ read</span>
               </div>
               <h3>{FEATURED.name}</h3>
               <p class="kind">{FEATURED.kind} · {FEATURED.platforms}</p>
@@ -165,54 +121,68 @@ const jsonLd = [
                 {FEATURED.numbers.map((n) => <li><b>{n.value}</b>{n.label}</li>)}
               </ul>
               <div class="feat-cta">
-                <a class="btn solid sm" href={`/projects/${FEATURED.slug}`}>Read the case study<span class="sr-only"> for {FEATURED.name}</span></a>
-                {FEATURED.demo && <a class="btn ghost sm" href={FEATURED.demo.url} target="_blank" rel="noopener" data-track="demo_open" data-track-item={FEATURED.slug}>Try the live demo ↗</a>}
+                <a class="btn solid sm" href={FEATURED.demo!.url} target="_blank" rel="noopener" data-track="demo_open" data-track-item={FEATURED.slug}>Open {FEATURED.name} ↗</a>
+                <a class="btn ghost sm" href={`/projects/${FEATURED.slug}`}>Case study<span class="sr-only"> for {FEATURED.name}</span></a>
               </div>
             </div>
             <div class="feat-shots" aria-hidden="true">
-              {/* two phones, each slowly cross-fading between two real screens */}
-              {[FEATURED_SHOTS.slice(0, 2), FEATURED_SHOTS.slice(2, 4)].map((pair, i) => (
+              {[FEATURED.shots[0], FEATURED.shots[3] ?? FEATURED.shots[1]].map((sh, i) => (
                 <div class={`ph ${i ? 'b' : 'a'}`}>
-                  {pair.map((sh) => <img src={sh.src} srcset={sh.srcset} sizes="(max-width: 640px) 130px, 210px" alt="" width={sh.width} height={sh.height} loading="lazy" decoding="async" />)}
+                  <img src={sh.src} srcset={sh.srcset} sizes={i ? "210px" : "(max-width: 1099px) 300px, 210px"} alt="" width={sh.width} height={sh.height} loading="lazy" decoding="async" />
                 </div>
               ))}
             </div>
           </article>
         )}
         {
-          REST.map((p) => (
-            <a class="pcard reveal" href={`/projects/${p.slug}`} style={`--c1:${p.c1};--c2:${p.c2}`} data-tags={tagsOf(p)} data-slug={p.slug}>
-              <span class="corners" aria-hidden="true"></span>
-              <div class="pc-top">
+          MORE_DEMOS.map((p) => (
+            <article class="pcard half stage reveal" style={`--c1:${p.c1};--c2:${p.c2}`} data-slug={p.slug}>
+              {/* three real screens standing behind the edge of the card */}
+              <div class="half-shots" aria-hidden="true">
+                {p.shots.slice(0, 3).map((sh, i) => <img src={sh.src} srcset={sh.srcset} sizes={i ? "200px" : "(max-width: 1099px) 300px, 200px"} alt="" width={sh.width} height={sh.height} loading="lazy" decoding="async" />)}
+              </div>
+              <div class="pc-head">
                 <span class="icon" style={`view-transition-name:ic-${p.slug}`} aria-hidden="true"><AppIcon name={p.slug} /></span>
-                <span class="wm" aria-hidden="true"><AppIcon name={p.slug} /></span>
-                <span class="fig mono">FIG. {String(p.order).padStart(2, '0')}<span class="seen" hidden> · ✓ read</span></span>
                 <span class="badge" data-status={p.status}>{STATUS_LABEL[p.status]}</span>
+                <span class="seen mono" hidden>✓ read</span>
               </div>
               <h3>{p.name}</h3>
               <p class="kind">{p.kind} · {p.platforms}</p>
               <p class="sum">{p.summary}</p>
-              <div class="pc-foot">
-                {p.proof && <span class="proof"><b>{p.proof.value}</b> {p.proof.label}</span>}
-                <span class="more">{p.demo ? 'Case study + demo' : 'Case study'} <b aria-hidden="true">→</b></span>
+              <div class="feat-cta">
+                <a class="btn solid sm" href={p.demo!.url} target="_blank" rel="noopener" data-track="demo_open" data-track-item={p.slug}>Open {p.name} ↗</a>
+                <a class="btn ghost sm" href={`/projects/${p.slug}`}>Case study<span class="sr-only"> for {p.name}</span></a>
               </div>
-            </a>
+            </article>
           ))
         }
       </div>
 
-      <div class="tryit reveal">
-        <div>
-          <h3 data-ta="உங்கள் உலாவியிலேயே முயற்சி செய்யுங்கள்.">Try them in your browser.</h3>
-          <p data-ta={`என் ${DEMOS.length} செயலிகள் போலித் தரவுடன் இணையத்தில் நேரலையாக இயங்குகின்றன. பதிவு தேவையில்லை, எதுவும் சேமிக்கப்படாது.`}>{DEMOS.length} of my apps run live on the web with made-up data. No sign-up, nothing is saved.</p>
-        </div>
-        <div class="tryit-btns">
-          {DEMOS.map((p) => (
-            <a class="demo-btn" href={p.demo!.url} target="_blank" rel="noopener" data-track="demo_open" data-track-item={p.slug} style={`--c1:${p.c1};--c2:${p.c2}`}>
-              <span aria-hidden="true"><AppIcon name={p.slug} /></span>{p.name} <small>↗</small>
-            </a>
-          ))}
-        </div>
+      <div class="row-groups">
+        {ROWS.map((g) => (
+          <div>
+            <h3 class="group reveal" data-ta={g.ta} set:html={g.en} />
+            <ul class="prows">
+              {g.list.map((p) => (
+                <li class="reveal">
+                  <a class="prow" href={`/projects/${p.slug}`} style={`--c1:${p.c1};--c2:${p.c2}`} data-slug={p.slug}>
+                    <span class="icon" style={`view-transition-name:ic-${p.slug}`} aria-hidden="true"><AppIcon name={p.slug} /></span>
+                    <span class="pr-text">
+                      <b class="pr-name">{p.name}</b>
+                      <span class="kind">{p.kind}</span>
+                      <span class="pr-meta">
+                        <span class="badge" data-status={p.status}>{STATUS_LABEL[p.status]}</span>
+                        {p.links.length > 0 && <span class="mono">{p.links.map((l) => l.label).join(' + ')}</span>}
+                        <span class="seen mono" hidden>✓ read</span>
+                      </span>
+                    </span>
+                    <span class="pr-go" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
       <p class="reveal" style="margin-top:28px"><a class="btn ghost sm" href="/projects">All projects →</a></p>
@@ -226,31 +196,24 @@ const jsonLd = [
       <p class="lede reveal" data-ta="செயலி, தரவு அடுக்கு, backend, வெளியீடு: அனைத்தையும் ஒரே டெவலப்பராக நானே கையாள்கிறேன்.">The app, the data layer, the backend and the release, handled by one developer.</p>
 
       <div class="bento">
-        <div class="tile t-code reveal">
-          <span class="tag">Mobile · Flutter</span>
-          <h3>Apps that feel native on iOS, Android and the web</h3>
-          <p>One codebase, careful UI, smooth animation, and offline-first by default.</p>
-<div class="code" tabindex="0" role="region" aria-label="Flutter code sample" set:html={codeSample} />
-        </div>
+        <a class="tile t-sync reveal" href="/projects/nirai">
+          <span class="tag">Mobile · from Nirai</span>
+          <h3>{NIRAI.architecture!.title}</h3>
+          <ol class="sync">
+            {NIRAI.architecture!.steps.map((s, i) => <li style={`--i:${i}`}><b>{s.label}</b><span>{s.note}</span></li>)}
+          </ol>
+        </a>
 
-        <div class="tile t-term reveal">
-          <span class="tag">Backend · Cloud</span>
-          <h3>Supabase, Firebase, Node.js &amp; FastAPI</h3>
-          <div class="term" id="term" aria-hidden="true"></div>
-        </div>
+        <a class="tile t-trim reveal" href="/projects/coin18">
+          <span class="tag">Backend · from Coin18</span>
+          <h3>My server trims each response before it reaches the phone</h3>
+          <dl class="trim">
+            <div><dt>From the data provider</dt><dd>about 300 KB</dd><i aria-hidden="true"></i></div>
+            <div><dt>To the phone</dt><dd>about 2 KB</dd><i aria-hidden="true"></i></div>
+          </dl>
+        </a>
 
-        <div class="tile reveal">
-          <span class="tag">Right now in Tamil Nadu</span>
-          <svg class="dayarc" viewBox="0 0 120 44" aria-hidden="true">
-            <path d="M8 40 A52 36 0 0 1 112 40" class="track" />
-            <path d="M8 40 A52 36 0 0 1 112 40" class="done" pathLength="100" />
-            <circle r="5" class="orb" cx="8" cy="40" />
-          </svg>
-          <div class="clock" id="clock">--:--</div>
-          <p id="clockNote">Awake right now</p>
-        </div>
-
-        <div class="tile reveal">
+        <div class="tile t-speed reveal">
           <span class="tag">Web · Speed</span>
           <div class="scores" role="img" aria-label="Lighthouse scores measured on this site: performance 98, accessibility 100, best practices 100">
             {

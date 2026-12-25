@@ -86,7 +86,7 @@ const jsonLd = [
           (
             screenShots.length > 0 ? (
               <div class="shots shots-real" aria-label="Screenshots">
-                {screenShots.slice(0, 3).map((sc) => <img class="shot-img" src={sc.src} srcset={sc.srcset} sizes="(max-width: 960px) 120px, 150px" alt={sc.alt} width={sc.width} height={sc.height} loading="eager" />)}
+                {screenShots.map((sc) => <a href={sc.src}><img class="shot-img" src={sc.src} srcset={sc.srcset} sizes="(max-width: 960px) 120px, 150px" alt={sc.alt} width={sc.width} height={sc.height} loading="eager" /></a>)}
               </div>
             ) : (
               <div class="shots" aria-label="Screen previews">
@@ -147,6 +147,7 @@ const jsonLd = [
       </div>
     </div>
   </div>
+  <script>import '../../scripts/shot-viewer';</script>
   <script is:inline define:vars={{ slug: entry.id }}>
     try {
       const k = 'seen-projects';

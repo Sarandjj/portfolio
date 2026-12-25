@@ -4,7 +4,10 @@ import AppIcon from './AppIcon.astro';
 import { STATUS_LABEL, SITE } from '../data/site';
 import { getProjects } from '../lib/projects';
 import { shots } from '../lib/shots';
-const PROJECTS = await Promise.all((await getProjects()).map(async (p) => ({ slug: p.id, ...p.data, shots: await shots(p.data.screens) })));
+const ALL = await Promise.all((await getProjects()).map(async (p) => ({ slug: p.id, ...p.data, shots: await shots(p.data.screens) })));
+// the apps that really run come first on the phone, marked with a green dot. Seven apps and About
+// fill two rows: a third row would slide under the clock widget, where nobody can tap it.
+const PROJECTS = [...ALL.filter((p) => p.demo), ...ALL.filter((p) => !p.demo)];
 ---
 
 <div class="device">
@@ -44,18 +47,16 @@ const PROJECTS = await Promise.all((await getProjects()).map(async (p) => ({ slu
       </svg>
 
       <div class="homegrid" id="home">
-        <span class="taphint" aria-hidden="true">Tap an app</span>
+        <span class="taphint" aria-hidden="true">Tap an app · <b></b> runs live</span>
         {
           PROJECTS.map((p) => (
-            <button class="app" type="button" data-app={p.slug} aria-label={`Open ${p.name}`}>
+            <button class:list={['app', { 'is-live': p.demo }]} type="button" data-app={p.slug} aria-label={p.demo ? `Run ${p.name}, live demo` : `Open ${p.name}`}>
               <i style={`background:linear-gradient(135deg,${p.c1},${p.c2})`} aria-hidden="true"><AppIcon name={p.slug} /></i>
-              <span>{p.name}</span>
+              <span>{p.short ?? p.name}</span>
             </button>
           ))
         }
         <button class="app" type="button" data-app="about"><i style="background:linear-gradient(135deg,#ff8a5c,#ff4f1f)" aria-hidden="true"><AppIcon name="about" /></i><span>About</span></button>
-        <button class="app" type="button" data-app="stack"><i style="background:linear-gradient(135deg,#3a3a36,#141412)" aria-hidden="true"><AppIcon name="stack" /></i><span>Stack</span></button>
-        <button class="app" type="button" data-app="writing"><i style="background:linear-gradient(135deg,#e2b33c,#a8781c)" aria-hidden="true"><AppIcon name="writing" /></i><span>Writing</span></button>
       </div>
 
       <div class="widget">
@@ -70,6 +71,16 @@ const PROJECTS = await Promise.all((await getProjects()).map(async (p) => ({ slu
         <a class="app" href={SITE.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><i style="background:linear-gradient(135deg,#2d8cf0,#0a66c2)" aria-hidden="true"><AppIcon name="linkedin" /></i><span>LinkedIn</span></a>
       </div>
 
+      {/* the tour: while the page scrolls past an app, the phone shows it (home.ts). Wide screens only. */}
+      <button class="tour" id="tour" type="button" tabindex="-1" aria-hidden="true">
+        {ALL.filter((p) => p.demo && p.shots.length > 0).map((p) => (
+          <span class="tour-app" data-tour={p.slug} data-name={p.name} style={`--c1:${p.c1};--c2:${p.c2}`}>
+            <img src={p.shots[0].src} srcset={p.shots[0].srcset} sizes="278px" alt="" width={p.shots[0].width} height={p.shots[0].height} loading="lazy" decoding="async" />
+          </span>
+        ))}
+        <span class="tour-cue">▶ Tap to run it live</span>
+      </button>
+
       <div class="win" id="win" aria-hidden="true" role="dialog" aria-label="App">
         {
           PROJECTS.map((p) => (
@@ -80,6 +91,13 @@ const PROJECTS = await Promise.all((await getProjects()).map(async (p) => ({ slu
                 <h2 tabindex="-1">{p.name}</h2>
               </header>
               <div class="body">
+                {p.demo && (
+                  <>
+                    {/* the phone on the page is big enough to use only on a wide screen; elsewhere the app opens on its own */}
+                    <button class="go run-here" type="button" data-run data-demo-url={p.demo.url} data-demo-title={`${p.name} live demo`} data-demo-name={p.name} data-case={`/projects/${p.slug}`}>Run it here <small>{p.demo.size}, made-up data</small></button>
+                    <a class="go run-full" href={p.demo.url} target="_blank" rel="noopener" data-track="demo_open" data-track-item={p.slug}>Open the real app ↗ <small>{p.demo.size}, made-up data</small></a>
+                  </>
+                )}
                 <span class="badge" data-status={p.status}>{STATUS_LABEL[p.status]}</span>
                 <p>{p.summary}</p>
                 {p.shots.length > 0 && (
@@ -110,31 +128,9 @@ const PROJECTS = await Promise.all((await getProjects()).map(async (p) => ({ slu
           </div>
         </div>
 
-        <div class="win-page" id="app-stack">
-          <header style="background:linear-gradient(135deg,#141412,#2bb673)">
-            <small>Toolbox</small>
-            <h2 tabindex="-1">My stack</h2>
-          </header>
-          <div class="body">
-            <div class="row">Mobile<span>Flutter, Dart</span></div>
-            <div class="row">Web<span>React, Flutter Web</span></div>
-            <div class="row">Data<span>Drift, Supabase, Firebase</span></div>
-            <div class="row">Backend<span>Node.js, Express, FastAPI</span></div>
-            <div class="row">Device<span>ML Kit, biometrics</span></div>
-            <div class="row">Hosting<span>Firebase, Render</span></div>
-          </div>
-        </div>
-
-        <div class="win-page" id="app-writing">
-          <header style="background:linear-gradient(135deg,#ffb020,#ff4f1f)">
-            <small>Writing</small>
-            <h2 tabindex="-1">Notes from building</h2>
-          </header>
-          <div class="body">
-            <p>Short engineering notes from the apps on this phone: offline sync, soft deletes, on-device scanning, and keeping API keys out of apps.</p>
-            <a class="go" href="/blog">Read the posts</a>
-          </div>
-        </div>
+        {/* a live demo runs in here (src/scripts/demo.ts) */}
+        <div class="run" id="run"></div>
+        <button class="run-x" id="runClose" type="button" aria-label="Close the running app">✕</button>
 
         <button class="homebar-hit" id="closeApp" type="button" aria-label="Close app"></button>
         <div class="homebar"></div>
@@ -142,11 +138,18 @@ const PROJECTS = await Promise.all((await getProjects()).map(async (p) => ({ slu
     </div>
   </div>
 
+  <div class="under-phone">
+  <div class="runbar" id="runbar" hidden>
+    <span><b id="runName"></b> is running</span>
+    <a id="runCase" href="/projects">Case study</a>
+    <a id="runFull" href="/projects" target="_blank" rel="noopener">Full screen ↗</a>
+  </div>
   <div class="skypick" id="skypick" role="group" aria-label="Preview the phone wallpaper at a time of day">
     <button type="button" data-t="live" aria-pressed="true">Live</button>
     <button type="button" data-t="morning" aria-pressed="false">Morning</button>
     <button type="button" data-t="day" aria-pressed="false">Day</button>
     <button type="button" data-t="evening" aria-pressed="false">Evening</button>
     <button type="button" data-t="night" aria-pressed="false">Night</button>
+  </div>
   </div>
 </div>

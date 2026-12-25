@@ -28,12 +28,16 @@ architecture:
     - { label: "Supabase Auth", note: "invitation-only, one login can hold several roles" }
     - { label: "Postgres + RLS", note: "each school is a tenant, kept apart by row-level security" }
     - { label: "Edge Functions", note: "teacher invites, password reset links, email" }
+screens:
+  - { src: "/shots/nallhub/admin.jpg", alt: "NallHub school admin dashboard with fees outstanding and a teacher invite to resend (demo data)" }
+  - { src: "/shots/nallhub/teacher.jpg", alt: "NallHub teacher home with classes, students and attendance to mark (demo data)" }
+  - { src: "/shots/nallhub/parent.jpg", alt: "NallHub parent view of one child with attendance and fees due (demo data)" }
 demo:
   url: https://nallhub-demo.web.app/
+  size: about 3 MB
   note: This is the real NallHub app with a made-up school (Sunrise Matriculation School). Use the buttons on the first screen to try it as the school admin, a teacher or a parent. The data is invented, and it is not saved or sent anywhere.
 todo:
   - Confirm the status and whether any school is using or piloting it
-  - 3 to 6 screenshots (fake data only, never real students)
   - Decide what to say about the business side (pricing is deliberately kept off the page)
   - Whether to give NallHub its own landing page
   - A public web demo needs a separate demo database, not the live one

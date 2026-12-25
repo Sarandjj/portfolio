@@ -82,7 +82,18 @@ if (gpc && stored === null) write('no');
 if (read() === 'yes') {
   load();
 } else if (read() === null && banner) {
-  banner.hidden = false;
+  // Ask only after the first screen has been read: on arrival the question would cover the headline and
+  // the buttons. Nothing is counted while it waits. A page too short to scroll asks after a few seconds.
+  const room = () => document.documentElement.scrollHeight - innerHeight;
+  const ask = () => {
+    removeEventListener('scroll', onScroll);
+    if (read() === null) banner.hidden = false;
+  };
+  const onScroll = () => {
+    if (scrollY > Math.min(innerHeight * 0.4, room() * 0.5)) ask();
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  setTimeout(() => { if (room() < 80) ask(); }, 6000);
 }
 
 banner?.addEventListener('click', (e) => {

@@ -35,6 +35,7 @@ screens:
   - { src: "/shots/finwise/trip.jpg", alt: "FinWise Goa trip with members, payments and a settle up button (demo data)" }
 demo:
   url: https://finwise-managermoney-demo.web.app/
+  size: about 4 MB
   note: This is the real FinWise app, built for the web and filled with made-up accounts, spending, budgets and a Goa trip split between four friends. Add an expense, open the trip, check the budgets. Your changes stay in your browser; "More, Reset demo data" puts the sample data back.
 todo:
   - Confirm the status (In progress, Beta or Live) and a public link if there is one

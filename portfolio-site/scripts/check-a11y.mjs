@@ -32,7 +32,7 @@ for (const [theme, lang, list] of [['light', 'en', pages], ['dark', 'en', pages]
   // bypassCSP: the site's own policy (rightly) blocks the injected axe script
   const context = await browser.newContext({ colorScheme: theme, reducedMotion: 'reduce', viewport: { width: 1280, height: 900 }, bypassCSP: true });
   // pick the language before any page script runs (reduced motion already skips the welcome screen);
-  // the analytics banner stays, so it is checked too
+  // the analytics banner is opened below, so it is checked too (visitors see it after scrolling)
   await context.addInitScript((l) => {
     try {
       localStorage.setItem('lang', l);
@@ -42,6 +42,7 @@ for (const [theme, lang, list] of [['light', 'en', pages], ['dark', 'en', pages]
   for (const path of list) {
     await page.goto(url + path, { waitUntil: 'load' });
     await page.waitForTimeout(400);
+    await page.evaluate(() => document.getElementById('consent')?.removeAttribute('hidden'));
     await page.addScriptTag({ content: axeSource });
     const result = await page.evaluate(async () =>
       // eslint-disable-next-line no-undef
